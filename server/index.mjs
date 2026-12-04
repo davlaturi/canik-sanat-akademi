@@ -9,7 +9,7 @@ import {importLegacy} from './import.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url)),port=Number(process.env.PORT||8784);
 const state=process.env.ACADEMY_DATA||path.join(root,'.local-data');
 await mkdir(state,{recursive:true});const db=await openDb(state);
-const types={html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',ttf:'font/ttf',webp:'image/webp',jpg:'image/jpeg',mp3:'audio/mpeg',mp4:'video/mp4'};
+const types={html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',ttf:'font/ttf',webp:'image/webp',png:'image/png',jpg:'image/jpeg',mp3:'audio/mpeg',mp4:'video/mp4'};
 async function staticFile(req,res,url){
  const name=url==='/'?'index.html':url.slice(1),mime=types[name.split('.').pop()];
  demand(mime&&/^(?:src\/)?[a-zA-Z0-9_.-]+$/.test(name),'Bulunamadı.',404);

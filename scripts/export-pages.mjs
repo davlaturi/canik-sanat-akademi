@@ -9,7 +9,7 @@ if(!snapshot||!destination)throw Error('Kullanım: node scripts/export-pages.mjs
 const out=path.resolve(destination);
 if(out===path.resolve(root))throw Error('Ayrı bir yayın klasörü seçin.');
 await mkdir(out,{recursive:true});
-const assets=['academy.js','recital.js','style.css','academy.css','panel.css','piyano-loop.mp4','piyano-kapak.webp','piano.jpg','grain.webp','cormorant.ttf','cormorant-license.txt','vivaldi-1.mp3','vivaldi-2.mp3'];
+const assets=['academy.js','recital.js','style.css','academy.css','panel.css','piyano-loop.mp4','piyano-kapak.webp','prova.webp','piano.jpg','grain.webp','logo-crest.webp','logo-light.webp','logo-dark.webp','favicon.png','cormorant.ttf','cormorant-license.txt','vivaldi-1.mp3','vivaldi-2.mp3'];
 for(const file of assets)await copyFile(path.join(root,file),path.join(out,file));
 const data=JSON.parse(await readFile(snapshot,'utf8'));
 const facts=Object.fromEntries(data.programs.map(p=>[p.name,programInfo(data,p.name).replace(/<button[^>]*data-trial[^>]*>[\s\S]*?<\/button>/,'')]));
@@ -18,6 +18,7 @@ const showcase=publicSections({...data,content:data.content.map(c=>c.kind==='faq
 .replace(/<button[^>]*data-trial[^>]*>[\s\S]*?<\/button>/g,'')
 .replace('Eğitmen ve branş eşleşmesi hakkında deneme dersi başvurusuyla bilgi alabilirsiniz.','Eğitmen profilleri yakında yayımlanacak.');
 const index=(await readFile(path.join(root,'index.html'),'utf8')).replace('href="#defter"><span aria-hidden="true">♬</span> Akademi Defteri','href="#branslar"><span aria-hidden="true">♬</span> Programlar')
+.replace('href="#defter">Akademi Defteri','href="#branslar">Programlar')
 .replace('<div id="page"></div>','<div id="page"></div>'+showcase)
 .replace('<script type="module" src="src/main.js"></script>','<script src="vitrin.js"></script>');
 await writeFile(path.join(out,'index.html'),index);

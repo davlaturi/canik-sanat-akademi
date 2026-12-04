@@ -52,7 +52,7 @@ function html(){
  else if(route==='planlar')body=bar(studentSelect(),act('plan','Yıllık plan ata'))+plansView();
  else if(route==='ogrenciler')body=bar(admin()?act('student','Öğrenci ekle'):'')+studentFile();
  else body=bar(act('schedule','Ders planla'),admin()?act('student','Öğrenci ekle','',true):'',link('ogrenciler','Öğrenci dosyaları'))+block('Bugünün dersleri',list(state.sessions.filter(s=>day(new Date(s.starts))===day(new Date())),lessonRow,'Bugün için planlanmış ders yok.'))+block('Eğitmen notu',line(state.settings.memo||'Kurum notu henüz eklenmedi.'))+block('Kullanılabilir telafi hakları',list(state.credits.filter(c=>!c.used_session),c=>line(label(state.students,c.student),label(state.programs,c.program),act('makeup','Boş yer seç',c.id,true))));
- return '<section class="desk-shell"><div class="desk-title"><div><p>'+e(state.u.name)+' · '+names[state.u.role]+'</p><h1>'+(family()?'Öğrenci paneli':headings[route]||headings.defter)+'</h1></div>'+act('logout','Çıkış','',true)+'</div>'+body+'</section>'
+ return '<section class="desk-shell"><div class="desk-title"><div class="desk-identity"><img class="desk-seal" src="logo-crest.webp" alt="" aria-hidden="true" width="74" height="74" decoding="async"><div><p>'+e(state.u.name)+' · '+names[state.u.role]+'</p><h1>'+(family()?'Öğrenci paneli':headings[route]||headings.defter)+'</h1></div></div>'+act('logout','Çıkış','',true)+'</div>'+body+'</section>'
 }
 function paint(){document.getElementById('page').innerHTML=html()}
 export function showPanel(data,current,reload){
