@@ -1,0 +1,44 @@
+import {api,e,input,formData,message} from './ui.js';
+import {quickDemoLogin, resetDemoDb} from './demo-store.js';
+import {publicSections,programInfo,trial} from './showcase.js';
+import {showPanel} from './panel.js';
+const homeRoutes=['genel','branslar','egitim'];
+let epoch=0,publicData=null;
+window.$=id=>document.getElementById(id);
+function login(setup){
+ $('tabs').innerHTML='';
+ $('page').innerHTML='<section class="access-screen"><div class="access-card"><img class="access-seal" src="logo-crest.webp" alt="Canik Sanat Akademi arması" width="112" height="112" decoding="async"><span class="section-eyebrow">Öğrenci · Veli · Eğitmen Portalı</span><h1>Akademi Defteri</h1><p>20 örnek öğrencili canlı önizleme için rol seçin veya kullanıcı adıyla giriş yapın.</p>'
+  +'<div class="demo-quick"><small>Tek Tıkla Hızlı İnceleme</small><div class="demo-quick-btns">'
+  +'<button type="button" class="primary" data-quick-login="yonetici"><span>Yönetici Olarak İncele</span><span>20 öğrenci · Tam yetki →</span></button>'
+  +'<button type="button" class="secondary" data-quick-login="elif"><span>Eğitmen · Elif Demir</span><span>Piyano &amp; Şan →</span></button>'
+  +'<button type="button" class="secondary" data-quick-login="veli"><span>Veli · Ahmet Kaya</span><span>2 kardeş öğrenci →</span></button>'
+  +'</div></div>'
+  +'<form id="access">'+input('login','Kullanıcı adı','text','yonetici','required autocomplete="username"')+input('password','Parola','password','Canik2026!Akademi','required autocomplete="current-password"')+'<p role="alert" id="access-error"></p><button class="primary access-submit">Giriş yap</button></form><a class="access-back" href="#genel">← Vitrine dön</a><span class="demo-reset" data-reset-demo>Örnek veriyi sıfırla</span></div></section>';
+ $('access').onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b=f.querySelector('button[type=submit]');b.disabled=true;try{await api('login',formData(f));await render()}catch(err){$('access-error').textContent=err.message}finally{b.disabled=false}}
+}
+async function render(){
+ const turn=++epoch,route=location.hash.slice(1)||'genel';
+ rememberFilmPosition();
+ const home=homeRoutes.includes(route);drawNavigation(home?route:'defter');
+ document.getElementById('dialog').close();
+ if(home){
+  $('page').innerHTML=academyHome()+'<div id="public-extra"></div>';mountRecital();showBranch(activeBranch);
+  if(route==='genel')window.scrollTo(0,0);else requestAnimationFrame(()=>$(route)?.scrollIntoView());
+  try{const data=await api('public');if(turn!==epoch)return;publicData=data;$('public-extra').innerHTML=publicSections(data);addFacts()}catch(err){if(turn===epoch)$('public-extra').textContent='Kurs bilgileri yüklenemedi. Sayfayı yenileyebilirsiniz.'}
+ }else{
+  stopRecital();$('page').innerHTML='<p class="empty" role="status">Defter açılıyor…</p>';$('tabs').innerHTML='';
+  try{const {user,setup}=await api('me');if(turn!==epoch)return;if(!user){login(setup);return}const data=await api('panel');if(turn===epoch)showPanel(data,route,render)}catch(err){if(turn===epoch)$('page').innerHTML='<p class="empty">'+e(err.message)+'</p>'}
+ }
+}
+function addFacts(){const panel=$('branch-detail');if(!panel||!publicData)return;panel.querySelector('.branch-extras')?.remove();const slot=document.createElement('div');slot.className='branch-extras';slot.innerHTML=programInfo(publicData,activeBranch);panel.append(slot)}
+document.addEventListener('click',async ev=>{
+ const ql=ev.target.closest('[data-quick-login]');
+ if(ql){quickDemoLogin(ql.dataset.quickLogin);await render();return}
+ if(ev.target.closest('[data-reset-demo]')){resetDemoDb();message('20 öğrencili örnek veri sıfırlandı.');await render();return}
+ if(ev.target.closest('[data-branch]'))addFacts();
+ const b=ev.target.closest('[data-trial]');if(b&&publicData)trial(publicData,b.dataset.trial);
+});
+$('close').onclick=()=>$('dialog').close();
+window.addEventListener('hashchange',()=>{window.scrollTo(0,0);render()});
+window.addEventListener('pageshow',e=>{if(e.persisted)render()});
+render();
