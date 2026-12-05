@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'canik-akademi-pages-demo-v1';
+const STORAGE_KEY = 'canik-akademi-pages-demo-v2';
 const SESSION_KEY = 'canik-akademi-pages-user-v1';
 
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Math.random().toString(36).slice(2) + Date.now().toString(36));
@@ -65,8 +65,8 @@ function buildInitialState() {
     ['s-19', 'Bora Yavuz',     'Gitar',   'İleri',     'Kemal Yavuz',     '05314101118', true,  false, 't-murat'],
     ['s-20', 'Asya Tekin',     'Çello',   'Başlangıç', 'Nihan Tekin',     '05344101119', false, false, 't-kerem']
   ];
-  const students = rawStudents.map(([id, name, pName, level, guardian_name, phone, photo_consent, active]) => ({
-    id, name, program: pByName[pName], level, guardian_name, phone, photo_consent, active
+  const students = rawStudents.map(([id, name, pName, level, guardian_name, phone, photo_consent, active], i) => ({
+    id, name, program: pByName[pName], level, guardian_name, phone, email: i === 0 || i === 1 ? 'ahmet.kaya@ornek.com' : '', photo_consent, active
   }));
   const staff_students = rawStudents.map(([id, , , , , , , , teacher]) => ({teacher, student: id}));
   const links = [{profile: 'u-veli', student: 's-1'}, {profile: 'u-veli', student: 's-2'}];
@@ -149,6 +149,8 @@ function buildInitialState() {
 
   const settings = {
     wa: '905551002026',
+    address: '',
+    map_url: '',
     hours: 24,
     notice: 'Canik Sanat Akademi deneme dersi başvurusu kapsamında paylaştığınız iletişim bilgileri yalnızca ders planlaması ve bilgilendirme amacıyla kullanılır.',
     notice_version: 2,
@@ -220,7 +222,7 @@ export async function localApi(path, body) {
       programs: db.programs,
       teachers: db.teachers.filter(t => t.published).map(t => ({id: t.id, name: t.name, bio: t.bio, media: t.media, programs: (t.program_ids || []).map(pName).filter(Boolean)})),
       content: db.content,
-      settings: {wa: db.settings.wa, notice: db.settings.notice, notice_version: db.settings.notice_version}
+      settings: {wa: db.settings.wa, address: db.settings.address || '', map_url: db.settings.map_url || '', notice: db.settings.notice, notice_version: db.settings.notice_version}
     };
   }
   if (path === 'me') return {user: u, setup: db.accounts.length === 0};
@@ -264,6 +266,10 @@ export async function localApi(path, body) {
       progress: db.progress.filter(e => sIds.has(e.student) && (u.role === 'admin' || e.visible || (myTeacher && e.author === myTeacher.id))),
       credits: db.credits.filter(c => sIds.has(c.student)),
       notifications: db.notifications.filter(n => sIds.has(n.student)),
+      assignments: db.staff_students.filter(ss => sIds.has(ss.student)).map(ss => {
+        const t = db.teachers.find(x => x.id === ss.teacher) || {};
+        return {student: ss.student, teacher_id: ss.teacher, teacher_name: t.name || '', teacher_bio: t.bio || '', teacher_programs: (t.program_ids || []).map(pName).filter(Boolean)};
+      }),
       programs: db.programs
     };
     if (u.role !== 'family') {
@@ -389,11 +395,11 @@ export async function localApi(path, body) {
     if (op === 'student') {
       if (body.id) {
         const s = db.students.find(x => x.id === body.id);
-        if (s) Object.assign(s, {name: body.name, program: body.program, level: body.level, guardian_name: body.guardian_name || '', phone: body.phone || '', photo_consent: !!body.photo_consent, active: body.active !== false});
+        if (s) Object.assign(s, {name: body.name, program: body.program, level: body.level, guardian_name: body.guardian_name || '', phone: body.phone || '', email: body.email || '', photo_consent: !!body.photo_consent, active: body.active !== false});
         if (body.teacher && !db.staff_students.some(x => x.teacher === body.teacher && x.student === body.id)) db.staff_students.push({teacher: body.teacher, student: body.id});
       } else {
         const id = uid();
-        db.students.push({id, name: body.name, program: body.program, level: body.level, guardian_name: body.guardian_name || '', phone: body.phone || '', photo_consent: !!body.photo_consent, active: true});
+        db.students.push({id, name: body.name, program: body.program, level: body.level, guardian_name: body.guardian_name || '', phone: body.phone || '', email: body.email || '', photo_consent: !!body.photo_consent, active: true});
         if (body.teacher) db.staff_students.push({teacher: body.teacher, student: id});
       }
       saveDb(db); return {ok: true};
@@ -402,14 +408,19 @@ export async function localApi(path, body) {
       const a = db.applications.find(x => x.id === body.id);
       if (a) {
         const sid = uid();
-        db.students.push({id: sid, name: body.name || a.name, program: body.program || a.program, level: body.level || 'Başlangıç', guardian_name: body.guardian_name || '', phone: body.phone || a.contact || '', photo_consent: !!a.photo_consent, active: true});
+        db.students.push({id: sid, name: body.name || a.name, program: body.program || a.program, level: body.level || 'Başlangıç', guardian_name: body.guardian_name || '', phone: body.phone || a.contact || '', email: body.email || '', photo_consent: !!a.photo_consent, active: true});
         if (body.teacher) db.staff_students.push({teacher: body.teacher, student: sid});
         a.status = 'Kayıt oldu'; saveDb(db); return {student: sid};
       }
     }
     if (op === 'application') { const a = db.applications.find(x => x.id === body.id); if (a) a.status = body.status; saveDb(db); return {ok: true}; }
     if (op === 'room') { db.rooms.push({id: uid(), name: body.name, capacity: Number(body.capacity)}); saveDb(db); return {ok: true}; }
-    if (op === 'settings') { Object.assign(db.settings, {wa: String(body.wa || '').replace(/\D/g, ''), hours: Number(body.hours), notice: body.notice || '', memo: body.memo || ''}); saveDb(db); return {ok: true}; }
+    if (op === 'settings') {
+      const mapRaw = String(body.map_url || '').trim();
+      const mapSrc = mapRaw.match(/src=["']([^"']+)["']/i)?.[1] || mapRaw;
+      Object.assign(db.settings, {wa: String(body.wa || '').replace(/\D/g, ''), address: String(body.address || '').trim(), map_url: mapSrc, hours: Number(body.hours), notice: body.notice || '', memo: body.memo || ''});
+      saveDb(db); return {ok: true};
+    }
     if (op === 'program') { const p = db.programs.find(x => x.id === body.id); if (p) Object.assign(p, {ages: body.ages, mode: body.mode, minutes: Number(body.minutes)}); saveDb(db); return {ok: true}; }
     if (op === 'teacher') { const t = db.teachers.find(x => x.id === body.id); if (t) Object.assign(t, {bio: body.bio || '', media: body.media || '', published: !!body.published, program_ids: body.programs || []}); saveDb(db); return {ok: true}; }
     if (op === 'content') {

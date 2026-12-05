@@ -66,9 +66,9 @@ function syncHeader(){
 window.addEventListener('scroll',syncHeader,{passive:true});
 syncHeader();
 function drawNavigation(route){
-  const home=['genel','branslar','egitim'].includes(route);
+  const home=['genel','branslar','egitim','iletisim'].includes(route);
   document.body.classList.toggle('visitor',home);
-  const links=home?[['genel','Akademi'],['branslar','Branşlar'],['egitim','Eğitim yaklaşımı']]:[];
+  const links=home?[['genel','Akademi'],['branslar','Branşlar'],['egitim','Eğitim yaklaşımı'],['iletisim','İletişim']]:[];
   $('tabs').innerHTML=links.map(([id,label])=>`<a href="#${id}" ${id===route?'class="on" aria-current="page"':''}>${label}</a>`).join('');
   return home;
 }
