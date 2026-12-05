@@ -60,5 +60,35 @@ test('Yerel akademi kabul senaryoları',async t=>{
   const v={ids:['s1'],data:{students:[{id:'s1',name:'Eski kayıt',inst:'Piyano'}],lessons:[],plans:[{sid:'s1',title:'Çalışma',start:'2030-01-01',end:'2031-01-01',goals:[{name:'Hedef',done:true}]}]}};
   assert.equal((await tx(x=>importLegacy(x,admin,v))).plans,1);assert.equal((await tx(x=>importLegacy(x,admin,v))).students,0)
  });
+ await t.test('Faz 1: Parola, başvuru dönüşümü, arşivleme ve çalışma kaydı düzenleme',async()=>{
+  // Parola değiştirme ve sıfırlama
+  await assert.rejects(cmd(fa,'changePassword',{current:'yanlış-parola',next:'Yeni-parola-1234'}));
+  await cmd(fa,'changePassword',{current:'Test-akademi-4589',next:'Yeni-parola-1234'});
+  await assert.rejects(signin(db,fa.name,'Test-akademi-4589'));
+  assert.equal((await signin(db,fa.name,'Yeni-parola-1234')).length,64);
+  await assert.rejects(cmd(ta,'resetPassword',{profile:fa.id,password:'Sifirlanan-9876'}));
+  await cmd(admin,'resetPassword',{profile:fa.id,password:'Sifirlanan-9876'});
+  assert.equal((await signin(db,fa.name,'Sifirlanan-9876')).length,64);
+  // Başvuruyu öğrenciye dönüştürme ve öğrenci arşivleme
+  const appId=(await snapshot(db,admin)).applications[0].id;
+  const conv=await cmd(admin,'convertApplication',{id:appId,level:'Başlangıç',guardian_name:'Veli Test',teacher:teacher1});
+  assert(conv.student);
+  assert.equal((await snapshot(db,admin)).applications.find(x=>x.id===appId).status,'Kayıt oldu');
+  await cmd(admin,'student',{id:conv.student,name:'Test Arşiv',program:prog,level:'Orta',phone:'05551112233',guardian_name:'Veli Test',photo_consent:true,active:false});
+  const archived=(await snapshot(db,admin)).students.find(x=>x.id===conv.student);
+  assert.equal(archived.active,false);assert.equal(archived.guardian_name,'Veli Test');assert.equal(archived.photo_consent,true);
+  // Çalışma kaydı düzenleme, aşama/tamamlama ve silme (yetki sınırıyla)
+  await cmd(ta,'progress',{student:a,kind:'Repertuvar',title:'Sonat No.1',stage:'Çalışılıyor',bpm:72});
+  const rep=(await snapshot(db,ta)).progress.find(x=>x.title==='Sonat No.1');
+  assert.equal(rep.stage,'Çalışılıyor');
+  await assert.rejects(cmd(tb,'editProgress',{id:rep.id,title:'Yetkisiz',stage:'Prova'}));
+  await assert.rejects(cmd(fa,'toggleProgress',{id:rep.id,stage:'Tamamlandı'}));
+  await cmd(ta,'toggleProgress',{id:rep.id,stage:'Sahneye Hazır'});
+  await cmd(ta,'editProgress',{id:rep.id,title:'Sonat No.1 (Rev)',stage:'Tamamlandı',bpm:96,note:'Sahneye hazır'});
+  const updated=(await snapshot(db,ta)).progress.find(x=>x.id===rep.id);
+  assert.equal(updated.title,'Sonat No.1 (Rev)');assert.equal(updated.stage,'Tamamlandı');assert.equal(updated.done,true);assert.equal(updated.bpm,96);
+  await cmd(ta,'deleteProgress',{id:rep.id});
+  assert(!(await snapshot(db,ta)).progress.some(x=>x.id===rep.id));
+ });
 });
 

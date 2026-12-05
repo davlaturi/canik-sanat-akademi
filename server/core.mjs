@@ -30,6 +30,17 @@ export async function signin(db,login,password){
  demand(timingSafeEqual(actual,Buffer.from(expected,'hex'))&&found,'Kullanıcı adı veya parola hatalı.',401);
  const token=randomBytes(32).toString('hex');await db.query("insert into local_identity.sessions values($1,$2,now()+interval '12 hours')",[digest(token),found.id]);return token
 }
+export async function updatePassword(db,profileId,newPassword){
+ demand(typeof newPassword==='string'&&newPassword.length>=10&&newPassword.length<=150,'Parola 10–150 karakter olmalı.');
+ const salt=randomBytes(16).toString('hex'),hash=(await scrypt(newPassword,salt,64)).toString('hex');
+ await db.query('update local_identity.credentials set hash=$1 where profile=$2',[salt+':'+hash,profileId]);
+}
+export async function verifyPassword(db,profileId,password){
+ const found=await one(db,'select hash from local_identity.credentials where profile=$1',[profileId]);
+ const [salt,expected]=(found?.hash||'dummy:'+('00'.repeat(64))).split(':');
+ const actual=await scrypt(String(password||'').slice(0,150),salt,64);
+ demand(timingSafeEqual(actual,Buffer.from(expected,'hex'))&&found,'Mevcut parola hatalı.',401);
+}
 export const digest=v=>createHash('sha256').update(v).digest('hex');
 export async function openDb(path){
  const db=new PGlite(path);await db.waitReady;
@@ -39,6 +50,8 @@ export async function openDb(path){
    for(const name of ['Piyano','Keman','Gitar','Bağlama','Şan','Flüt','Çello','Davul'])await tx.query("insert into programs(name,ages,mode,minutes) values($1,'Seviye görüşmesinde belirlenir','Birebir',45)",[name]);
    await tx.exec("insert into rooms(name,capacity) values('Derslik 1',4);insert into content(kind,title,body) values('faq','Deneme dersine nasıl başvurabilirim?','Branşınızı ve uygun olduğunuz saatleri başvuru formunda belirtebilirsiniz.'),('faq','Ders programımı nereden görebilirim?','Akademi Defteri hesabınızda size ait dersler, ödevler ve eğitmen notları yer alır.');");
   });
+ }else{
+  await db.exec("alter table academy.students add column if not exists guardian_name text not null default '', add column if not exists photo_consent boolean not null default false, add column if not exists active boolean not null default true; alter table academy.progress add column if not exists stage text not null default '', add column if not exists done boolean not null default false;");
  }
  await db.exec('set search_path=academy,public');return db
 }

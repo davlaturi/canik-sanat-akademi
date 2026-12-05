@@ -1,4 +1,4 @@
-import {one,rows,demand,word,number,scope,admin,staff,credentials,notice,deliver} from './core.mjs';
+import {one,rows,demand,word,number,scope,admin,staff,credentials,verifyPassword,updatePassword,notice,deliver} from './core.mjs';
 import {schedule,changeSession} from './scheduling.mjs';
 export async function showcase(db){
  return {programs:await rows(db,'select * from programs order by name'),teachers:await rows(db,`select t.id,t.name,t.bio,t.media,array(select p.name from teacher_programs tp join programs p on p.id=tp.program where tp.teacher=t.id) programs from teachers t where t.published order by name`),content:await rows(db,'select * from content order by title'),settings:await one(db,'select wa,notice,notice_version from settings')};
@@ -25,8 +25,14 @@ export async function snapshot(db,u){
  }return data
 }
 function mediaUrl(v){if(!v)return '';const url=new URL(v);demand(url.protocol==='https:','Medya adresi HTTPS olmalı.');return url.href}
+const stages=['','Çalışılıyor','Prova','Sahneye Hazır','Tamamlandı'];
 export async function command(db,u,op,v){
  demand(u,'Oturum açın.',401);
+ if(op==='changePassword'){
+  await verifyPassword(db,u.id,v.current);
+  await updatePassword(db,u.id,v.next);
+  return {ok:true};
+ }
  if(op==='newMakeup'){
   staff(u);await scope(db,u,v.student);
   await db.exec('lock table sessions,participants,credits in share row exclusive mode');
@@ -38,9 +44,36 @@ export async function command(db,u,op,v){
  }
  if(op==='preview'||op==='schedule')return schedule(db,u,v,op==='preview');
  if(['move','attendance','cancel','makeup','join'].includes(op))return changeSession(db,u,op,v);
- if(['progress','plan','goal'].includes(op)){
+ if(['progress','editProgress','toggleProgress','deleteProgress','plan','goal'].includes(op)){
   staff(u);
   if(op==='goal'){const g=await one(db,'select p.student from goals g join annual_plans p on g.plan=p.id where g.id=$1',[v.id]);demand(g,'Hedef bulunamadı.');await scope(db,u,g.student);await db.query('update goals set done=$1 where id=$2',[!!v.done,v.id]);return}
+  if(op==='editProgress'||op==='toggleProgress'||op==='deleteProgress'){
+   const entry=await one(db,'select p.*,t.profile_id author_profile from progress p left join teachers t on t.id=p.author where p.id=$1',[v.id]);
+   demand(entry,'Kayıt bulunamadı.',404);
+   await scope(db,u,entry.student);
+   demand(u.role==='admin'||entry.visible||entry.author_profile===u.id,'Bu kaydı düzenleyemezsiniz.',403);
+   if(op==='deleteProgress'){
+    await db.query('delete from materials where entry=$1',[entry.id]);
+    await db.query('delete from progress where id=$1',[entry.id]);
+    return;
+   }
+   if(op==='toggleProgress'){
+    if(v.stage!==undefined){
+     demand(stages.includes(v.stage),'Aşama geçersiz.');
+     await db.query('update progress set stage=$1,done=$2 where id=$3',[v.stage,v.stage==='Tamamlandı',entry.id]);
+    }else{
+     await db.query('update progress set done=$1 where id=$2',[!!v.done,entry.id]);
+    }
+    return;
+   }
+   const visible=entry.kind!=='Özel not'&&v.visible!==false;
+   const stage=entry.kind==='Repertuvar'?String(v.stage||''):'';
+   demand(stages.includes(stage),'Aşama geçersiz.');
+   if(entry.kind==='Ödev')demand(v.due,'Ödev için tarih seçin.');
+   const done=entry.kind==='Repertuvar'?stage==='Tamamlandı':(v.done===undefined?entry.done:!!v.done);
+   await db.query('update progress set title=$1,note=$2,due=$3,bpm=$4,stage=$5,done=$6,visible=$7 where id=$8',[word(v.title),String(v.note||'').slice(0,5000),v.due||null,v.bpm?number(v.bpm,20,400):null,stage,done,visible,entry.id]);
+   return;
+  }
   await scope(db,u,v.student);
   if(op==='plan'){
    const goals=word(v.goals,'Hedefler',6000).split('\n').map(g=>g.trim()).filter(Boolean);
@@ -48,9 +81,11 @@ export async function command(db,u,op,v){
    for(const g of goals)await db.query('insert into goals(plan,title) values($1,$2)',[p.id,g]);return
   }
   const visible=v.kind!=='Özel not'&&v.visible!==false;
+  const stage=v.kind==='Repertuvar'?String(v.stage||'Çalışılıyor'):'';
+  demand(stages.includes(stage),'Aşama geçersiz.');
   const author=await one(db,'select id from teachers where profile_id=$1',[u.id]);
   if(v.kind==='Ödev')demand(v.due,'Ödev için tarih seçin.');
-  const entry=await one(db,'insert into progress(student,author,kind,title,note,due,bpm,visible) values($1,$2,$3,$4,$5,$6,$7,$8) returning id',[v.student,author?.id||null,v.kind,word(v.title),String(v.note||'').slice(0,5000),v.due||null,v.bpm?number(v.bpm,20,400):null,visible]);
+  const entry=await one(db,'insert into progress(student,author,kind,title,note,due,bpm,stage,done,visible) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id',[v.student,author?.id||null,v.kind,word(v.title),String(v.note||'').slice(0,5000),v.due||null,v.bpm?number(v.bpm,20,400):null,stage,stage==='Tamamlandı'||!!v.done,visible]);
   if(v.kind==='Materyal'){
    const bytes=Buffer.from(v.file||'','base64');demand(bytes.length>5&&bytes.length<=12*1024*1024,'Dosya en fazla 12 MB olabilir.');
    const signature=bytes.subarray(0,12).toString('latin1');
@@ -70,9 +105,26 @@ export async function command(db,u,op,v){
  case 'link':{const p=await one(db,"select id from profiles where id=$1 and role='family'",[v.profile]);demand(p,'Veli/öğrenci hesabı seçin.');
   if(v.remove)await db.query('delete from student_access where profile=$1 and student=$2',[v.profile,v.student]);else await db.query('insert into student_access values($1,$2) on conflict do nothing',[v.profile,v.student]);return}
  case 'assign':await db.query('insert into staff_students values($1,$2) on conflict do nothing',[v.teacher,v.student]);return;
+ case 'resetPassword':{
+  const target=await one(db,'select id from profiles where id=$1',[v.profile]);demand(target,'Hesap bulunamadı.',404);
+  await updatePassword(db,target.id,v.password);
+  await db.query('delete from local_identity.sessions where profile=$1',[target.id]);
+  return;
+ }
+ case 'convertApplication':{
+  const app=await one(db,'select * from applications where id=$1',[v.id]);demand(app,'Başvuru bulunamadı.',404);
+  const phone=v.phone!==undefined?String(v.phone).slice(0,30):(/^[+0-9 ()-]{7,25}$/.test(app.contact)?app.contact.slice(0,30):'');
+  const s=await one(db,'insert into students(name,program,level,phone,guardian_name,photo_consent,active) values($1,$2,$3,$4,$5,$6,true) returning id',[word(v.name||app.name),v.program||app.program,word(v.level||'Başlangıç'),phone,String(v.guardian_name||'').slice(0,120),!!app.photo_consent]);
+  if(v.teacher)await db.query('insert into staff_students values($1,$2) on conflict do nothing',[v.teacher,s.id]);
+  await db.query("update applications set status='Kayıt oldu' where id=$1",[app.id]);
+  return {student:s.id};
+ }
  case 'student':{
-  const args=[word(v.name),v.program,word(v.level),String(v.phone||'').slice(0,30)];
-  const s=v.id?await one(db,'update students set name=$1,program=$2,level=$3,phone=$4 where id=$5 returning id',[...args,v.id]):await one(db,'insert into students(name,program,level,phone) values($1,$2,$3,$4) returning id',args);
+  const active=v.active===undefined?true:!!v.active;
+  const guardian=String(v.guardian_name||'').slice(0,120);
+  const consent=!!v.photo_consent;
+  const args=[word(v.name),v.program,word(v.level),String(v.phone||'').slice(0,30),guardian,consent,active];
+  const s=v.id?await one(db,'update students set name=$1,program=$2,level=$3,phone=$4,guardian_name=$5,photo_consent=$6,active=$7 where id=$8 returning id',[...args,v.id]):await one(db,'insert into students(name,program,level,phone,guardian_name,photo_consent,active) values($1,$2,$3,$4,$5,$6,$7) returning id',args);
   if(v.teacher)await db.query('insert into staff_students values($1,$2) on conflict do nothing',[v.teacher,s.id]);return}
  case 'room':await db.query('insert into rooms(name,capacity) values($1,$2)',[word(v.name),number(v.capacity,1,100)]);return;
  case 'settings':{const wa=String(v.wa||'').replace(/\D/g,'');demand(!wa||/^\d{10,15}$/.test(wa),'Ülke koduyla geçerli numara girin.');
@@ -83,7 +135,7 @@ export async function command(db,u,op,v){
  case 'content':{const args=[v.kind,word(v.title),String(v.body||'').slice(0,4000),mediaUrl(v.media)];
  if(v.id)await db.query('update content set kind=$1,title=$2,body=$3,media=$4 where id=$5',[...args,v.id]);else await db.query('insert into content(kind,title,body,media) values($1,$2,$3,$4)',args);return}
  case 'deleteContent':await db.query('delete from content where id=$1',[v.id]);return;
- case 'application':demand(['Yeni','Görüşüldü','Kapatıldı'].includes(v.status),'Durum geçersiz.');await db.query('update applications set status=$1 where id=$2',[v.status,v.id]);return;
+ case 'application':demand(['Yeni','Görüşüldü','Kayıt oldu','Kapatıldı'].includes(v.status),'Durum geçersiz.');await db.query('update applications set status=$1 where id=$2',[v.status,v.id]);return;
  default:throw new Error('Bilinmeyen işlem')
  }
 }
