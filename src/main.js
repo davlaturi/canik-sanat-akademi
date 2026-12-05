@@ -1,7 +1,7 @@
 import {api,e,input,formData,message} from './ui.js';
 import {publicSections,programInfo,trial} from './showcase.js';
 import {showPanel} from './panel.js';
-const homeRoutes=['genel','branslar','egitim'];
+const homeRoutes=['genel','branslar','egitim','iletisim'];
 let epoch=0,publicData=null;
 window.$=id=>document.getElementById(id);
 function login(setup){

@@ -1,7 +1,7 @@
 import {one,rows,demand,word,number,scope,admin,staff,credentials,verifyPassword,updatePassword,notice,deliver} from './core.mjs';
 import {schedule,changeSession} from './scheduling.mjs';
 export async function showcase(db){
- return {programs:await rows(db,'select * from programs order by name'),teachers:await rows(db,`select t.id,t.name,t.bio,t.media,array(select p.name from teacher_programs tp join programs p on p.id=tp.program where tp.teacher=t.id) programs from teachers t where t.published order by name`),content:await rows(db,'select * from content order by title'),settings:await one(db,'select wa,notice,notice_version from settings')};
+ return {programs:await rows(db,'select * from programs order by name'),teachers:await rows(db,`select t.id,t.name,t.bio,t.media,array(select p.name from teacher_programs tp join programs p on p.id=tp.program where tp.teacher=t.id) programs from teachers t where t.published order by name`),content:await rows(db,'select * from content order by title'),settings:await one(db,'select wa,address,map_url,notice,notice_version from settings')};
 }
 export async function snapshot(db,u){
  demand(u,'Oturum açın.',401);await deliver(db);
@@ -15,6 +15,7 @@ export async function snapshot(db,u){
  progress:await rows(db,`select e.*,m.filename from progress e left join materials m on e.id=m.entry where student=any($1::uuid[]) and ($2='admin' or visible or ($2='teacher' and author in(select id from teachers where profile_id=$3))) order by created desc`,[ids,u.role,u.id]),
  credits:await rows(db,'select c.*,s.program from credits c join sessions s on s.id=c.source where c.student=any($1::uuid[])',[ids]),
  notifications:await rows(db,`select n.* from notifications n where n.student=any($1::uuid[]) and n.deliver_at<=now() and ($2!='family' or exists(select 1 from deliveries d where d.event=n.id and d.recipient=$3)) order by deliver_at desc`,[ids,...args]),programs:await rows(db,'select * from programs order by name')};
+ data.assignments=await rows(db,`select a.student,t.id teacher_id,t.name teacher_name,t.bio teacher_bio,array(select p.name from teacher_programs tp join programs p on p.id=tp.program where tp.teacher=t.id) teacher_programs from staff_students a join teachers t on t.id=a.teacher where a.student=any($1::uuid[]) order by t.name`,[ids]);
  if(u.role!=='family'){
   data.teachers=await rows(db,"select t.*,array(select tp.program from teacher_programs tp where tp.teacher=t.id) program_ids from teachers t where $1='admin' or profile_id=$2 order by name",args);
   data.rooms=await rows(db,'select * from rooms order by name');
@@ -113,8 +114,10 @@ export async function command(db,u,op,v){
  }
  case 'convertApplication':{
   const app=await one(db,'select * from applications where id=$1',[v.id]);demand(app,'Başvuru bulunamadı.',404);
-  const phone=v.phone!==undefined?String(v.phone).slice(0,30):(/^[+0-9 ()-]{7,25}$/.test(app.contact)?app.contact.slice(0,30):'');
-  const s=await one(db,'insert into students(name,program,level,phone,guardian_name,photo_consent,active) values($1,$2,$3,$4,$5,$6,true) returning id',[word(v.name||app.name),v.program||app.program,word(v.level||'Başlangıç'),phone,String(v.guardian_name||'').slice(0,120),!!app.photo_consent]);
+  const isMail=String(app.contact||'').includes('@');
+  const phone=v.phone!==undefined?String(v.phone).slice(0,30):(!isMail&&/^[+0-9 ()-]{7,25}$/.test(app.contact)?app.contact.slice(0,30):'');
+  const email=v.email!==undefined?String(v.email).trim().slice(0,120):(isMail?String(app.contact).trim().slice(0,120):'');
+  const s=await one(db,'insert into students(name,program,level,phone,email,guardian_name,photo_consent,active) values($1,$2,$3,$4,$5,$6,$7,true) returning id',[word(v.name||app.name),v.program||app.program,word(v.level||'Başlangıç'),phone,email,String(v.guardian_name||'').slice(0,120),!!app.photo_consent]);
   if(v.teacher)await db.query('insert into staff_students values($1,$2) on conflict do nothing',[v.teacher,s.id]);
   await db.query("update applications set status='Kayıt oldu' where id=$1",[app.id]);
   return {student:s.id};
@@ -122,13 +125,18 @@ export async function command(db,u,op,v){
  case 'student':{
   const active=v.active===undefined?true:!!v.active;
   const guardian=String(v.guardian_name||'').slice(0,120);
+  const email=String(v.email||'').trim().slice(0,120);
   const consent=!!v.photo_consent;
-  const args=[word(v.name),v.program,word(v.level),String(v.phone||'').slice(0,30),guardian,consent,active];
-  const s=v.id?await one(db,'update students set name=$1,program=$2,level=$3,phone=$4,guardian_name=$5,photo_consent=$6,active=$7 where id=$8 returning id',[...args,v.id]):await one(db,'insert into students(name,program,level,phone,guardian_name,photo_consent,active) values($1,$2,$3,$4,$5,$6,$7) returning id',args);
+  const args=[word(v.name),v.program,word(v.level),String(v.phone||'').slice(0,30),email,guardian,consent,active];
+  const s=v.id?await one(db,'update students set name=$1,program=$2,level=$3,phone=$4,email=$5,guardian_name=$6,photo_consent=$7,active=$8 where id=$9 returning id',[...args,v.id]):await one(db,'insert into students(name,program,level,phone,email,guardian_name,photo_consent,active) values($1,$2,$3,$4,$5,$6,$7,$8) returning id',args);
   if(v.teacher)await db.query('insert into staff_students values($1,$2) on conflict do nothing',[v.teacher,s.id]);return}
  case 'room':await db.query('insert into rooms(name,capacity) values($1,$2)',[word(v.name),number(v.capacity,1,100)]);return;
  case 'settings':{const wa=String(v.wa||'').replace(/\D/g,'');demand(!wa||/^\d{10,15}$/.test(wa),'Ülke koduyla geçerli numara girin.');
-  await db.query('update settings set wa=$1,hours=$2,notice_version=notice_version+case when notice<>$3 then 1 else 0 end,notice=$3,memo=$4',[wa,number(v.hours,0,720),String(v.notice||'').slice(0,15000),String(v.memo||'').slice(0,5000)]);return}
+  const mapRaw=String(v.map_url||'').trim();
+  const mapSrc=mapRaw.match(/src=["']([^"']+)["']/i)?.[1]||mapRaw;
+  const mapClean=mapSrc?mediaUrl(mapSrc):'';
+  const addr=String(v.address||'').trim().slice(0,1000);
+  await db.query('update settings set wa=$1,address=$2,map_url=$3,hours=$4,notice_version=notice_version+case when notice<>$5 then 1 else 0 end,notice=$5,memo=$6',[wa,addr,mapClean,number(v.hours,0,720),String(v.notice||'').slice(0,15000),String(v.memo||'').slice(0,5000)]);return}
  case 'program':await db.query('update programs set ages=$1,mode=$2,minutes=$3 where id=$4',[word(v.ages),v.mode,number(v.minutes,5,480),v.id]);return;
  case 'teacher':{await db.query('update teachers set bio=$1,media=$2,published=$3 where id=$4',[String(v.bio||'').slice(0,5000),mediaUrl(v.media),!!v.published,v.id]);
  await db.query('delete from teacher_programs where teacher=$1',[v.id]);for(const p of v.programs||[])await db.query('insert into teacher_programs values($1,$2)',[v.id,p]);return}

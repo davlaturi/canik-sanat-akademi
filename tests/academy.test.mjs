@@ -89,6 +89,14 @@ test('Yerel akademi kabul senaryoları',async t=>{
   assert.equal(updated.title,'Sonat No.1 (Rev)');assert.equal(updated.stage,'Tamamlandı');assert.equal(updated.done,true);assert.equal(updated.bpm,96);
   await cmd(ta,'deleteProgress',{id:rep.id});
   assert(!(await snapshot(db,ta)).progress.some(x=>x.id===rep.id));
+  // Eğitici atama bilgisi (karne için) ve adres/harita ayarları
+  await cmd(admin,'assign',{teacher:teacher1,student:a});
+  const famSnap=await snapshot(db,fa);
+  assert(famSnap.assignments.some(x=>x.student===a&&x.teacher_name===ta.name));
+  await cmd(admin,'settings',{wa:'905550000000',address:'Belediye Evleri Mah. Canik / Samsun',map_url:'<iframe src="https://www.google.com/maps/embed?pb=!1m18"></iframe>',hours:24,notice:'Aydınlatma metni'});
+  const pub2=await showcase(db);
+  assert.equal(pub2.settings.address,'Belediye Evleri Mah. Canik / Samsun');
+  assert.equal(pub2.settings.map_url,'https://www.google.com/maps/embed?pb=!1m18');
  });
 });
 

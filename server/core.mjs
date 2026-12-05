@@ -51,7 +51,7 @@ export async function openDb(path){
    await tx.exec("insert into rooms(name,capacity) values('Derslik 1',4);insert into content(kind,title,body) values('faq','Deneme dersine nasıl başvurabilirim?','Branşınızı ve uygun olduğunuz saatleri başvuru formunda belirtebilirsiniz.'),('faq','Ders programımı nereden görebilirim?','Akademi Defteri hesabınızda size ait dersler, ödevler ve eğitmen notları yer alır.');");
   });
  }else{
-  await db.exec("alter table academy.students add column if not exists guardian_name text not null default '', add column if not exists photo_consent boolean not null default false, add column if not exists active boolean not null default true; alter table academy.progress add column if not exists stage text not null default '', add column if not exists done boolean not null default false;");
+  await db.exec("alter table academy.students add column if not exists email text not null default '', add column if not exists guardian_name text not null default '', add column if not exists photo_consent boolean not null default false, add column if not exists active boolean not null default true; alter table academy.progress add column if not exists stage text not null default '', add column if not exists done boolean not null default false; alter table academy.settings add column if not exists address text not null default '', add column if not exists map_url text not null default '';");
  }
  await db.exec('set search_path=academy,public');return db
 }

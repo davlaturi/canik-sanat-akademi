@@ -153,12 +153,13 @@ function studentFile(){
   +badge(s.level,'neutral')
   +(s.active===false?badge('Arşiv','bad'):badge('Aktif','ok'))
   +(s.photo_consent?badge('Görsel izni var','ok'):'');
- const subMeta=[s.guardian_name&&'Veli: '+s.guardian_name,s.phone&&'Tel: '+s.phone].filter(Boolean).join(' · ');
+ const assigned=(state.assignments||[]).filter(a=>a.student===s.id).map(a=>a.teacher_name);
+ const subMeta=[assigned.length&&'Eğitici: '+assigned.join(', '),s.guardian_name&&'Veli: '+s.guardian_name,s.phone&&'Tel: '+s.phone,s.email&&'E-posta: '+s.email].filter(Boolean).join(' · ');
 
  const headerCard='<section class="student-banner"><div class="student-id"><span class="student-monogram">'+e(initials(s.name))+'</span><div><div class="record-top"><h2>'+e(s.name)+'</h2>'+profileBadges+'</div>'+(subMeta?'<p>'+e(subMeta)+'</p>':'')+'</div></div><div class="student-actions">'
   +(family()?'':act('progress','+ Çalışma kaydı'))
   +(admin()?act('student','Profili düzenle',s.id,true):'')
-  +act('printReport','Gelişim karnesi (PDF)',s.id,true)
+  +act('printReport','Gelişim karnesi',s.id,true)
   +(family()?'':act('share','WhatsApp',s.id,true))
   +'</div></section>';
 
@@ -315,8 +316,26 @@ function downloadCsv(filename,headers,rowsData){
  message(filename+' indirildi.');
 }
 
-function printReport(id){
+function studentInstructorInfo(s){
+ const assigned=(state.assignments||[]).filter(a=>a.student===s.id);
+ if(assigned.length){
+  const namesStr=assigned.map(a=>a.teacher_name).join(', ');
+  const progs=[...new Set(assigned.flatMap(a=>a.teacher_programs||[]))].join(' · ');
+  const bio=assigned.map(a=>a.teacher_bio).filter(Boolean)[0]||'Canik Sanat Akademi Eğitmen Kadrosu';
+  return {name:namesStr,branch:(progs||label(state.programs,s.program))+' Eğitmeni',bio};
+ }
+ const sessTeacher=state.sessions.find(ls=>!ls.cancelled&&people(ls).some(p=>p.student===s.id))?.teacher_name;
+ return {
+  name:sessTeacher||'Atanmış Eğitmen',
+  branch:label(state.programs,s.program)+' Eğitmeni',
+  bio:'Canik Sanat Akademi Eğitmen Kadrosu'
+ };
+}
+
+function openReportCard(id){
  const s=byId(state.students,id);if(!s)return;
+ const progName=label(state.programs,s.program);
+ const inst=studentInstructorInfo(s);
  const records=state.progress.filter(x=>x.student===s.id&&x.visible!==false);
  const attendance=state.participants.filter(p=>p.student===s.id&&!p.cancelled_at);
  const attended=attendance.filter(p=>p.attendance==='Katıldı').length;
@@ -326,42 +345,194 @@ function printReport(id){
  const rate=total?Math.round((attended/total)*100):0;
  const plans=state.plans.filter(p=>p.student===s.id);
  const repertoire=records.filter(x=>x.kind==='Repertuvar');
- const notes=records.filter(x=>x.kind==='Ders özeti').slice(0,6);
+ const homeworks=records.filter(x=>x.kind==='Ödev');
+ const notes=records.filter(x=>x.kind==='Ders özeti').slice(0,5);
  const dateStr=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
- const w=window.open('','_blank','noopener,noreferrer');
- if(!w){message('Açılır pencere engellendi; tarayıcı iznini kontrol edin.');return}
- const doc=`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${e(s.name)} — Gelişim Karnesi</title><style>
-  body{margin:0;padding:38px 44px;font-family:'Segoe UI',Arial,sans-serif;color:#241b1e;background:#fff;line-height:1.55}
-  .head{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #431d2c;padding-bottom:20px;margin-bottom:26px}
-  .brand{display:flex;align-items:center;gap:16px}
-  .brand img{width:76px;height:76px;border-radius:50%}
-  h1{margin:0;font:500 32px/1.05 Georgia,serif;color:#431d2c}
-  .sub{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#9a7346;margin-top:4px}
-  .meta{text-align:right;font-size:13px;color:#65595b}
-  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 28px}
-  .box{border:1px solid #dfd7cd;border-top:2px solid #9a7346;border-radius:8px;padding:12px 14px;background:#faf8f4}
-  .box small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8a6a4c}
-  .box strong{font:600 22px/1.2 Georgia,serif;color:#241b1e}
-  h2{font:500 21px Georgia,serif;color:#431d2c;border-bottom:1px solid #e6dfd6;padding-bottom:6px;margin:24px 0 12px}
-  ul{padding-left:18px;margin:8px 0} li{margin:5px 0;font-size:14px}
-  .row{padding:8px 0;border-bottom:1px solid #f0eae2;font-size:14px}
-  .tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;background:#f3ece3;color:#431d2c;margin-left:8px}
-  .sign{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:52px}
-  .sign div{border-top:1px solid #b9aba0;padding-top:8px;font-size:13px;color:#65595b;text-align:center}
-  @media print{body{padding:16px 20px} .no-print{display:none}}
- </style></head><body>
-  <div class="head"><div class="brand"><img src="${new URL('logo-crest.webp',location.href).href}" alt=""><div><h1>Canik Sanat Akademi</h1><div class="sub">Öğrenci Gelişim Karnesi</div></div></div><div class="meta"><strong>${e(s.name)}</strong><br>${e(label(state.programs,s.program))} · ${e(s.level)}<br>${e(dateStr)}</div></div>
-  <div class="grid"><div class="box"><small>Katıldığı Ders</small><strong>${attended}</strong></div><div class="box"><small>Devamsızlık</small><strong>${missed}</strong></div><div class="box"><small>İzinli</small><strong>${excused}</strong></div><div class="box"><small>Katılım Oranı</small><strong>%${rate}</strong></div></div>
-  <h2>Yıllık Plan ve Hedefler</h2>
-  ${plans.length?plans.map(p=>{const gs=state.goals.filter(g=>g.plan===p.id);const d=gs.filter(g=>g.done).length;return `<p><strong>${e(p.title)}</strong> (${e(String(p.start_date).slice(0,10))} – ${e(String(p.end_date).slice(0,10))} · ${d}/${gs.length} hedef)</p><ul>${gs.map(g=>`<li>${g.done?'✓':'○'} ${e(g.title)}</li>`).join('')}</ul>`}).join(''):'<p>Tanımlı yıllık plan bulunmuyor.</p>'}
-  <h2>Repertuvar</h2>
-  ${repertoire.length?repertoire.map(r=>`<div class="row"><strong>${e(r.title)}</strong>${r.stage?`<span class="tag">${e(r.stage)}</span>`:''}${r.bpm?`<span class="tag">${r.bpm} BPM</span>`:''}${r.note?`<div>${e(r.note)}</div>`:''}</div>`).join(''):'<p>Henüz repertuvar kaydı eklenmedi.</p>'}
-  <h2>Eğitmen Değerlendirmeleri</h2>
-  ${notes.length?notes.map(n=>`<div class="row"><strong>${e(n.title)}</strong><div>${e(n.note)}</div></div>`).join(''):'<p>Henüz ders özeti bulunmuyor.</p>'}
-  <div class="sign"><div>Eğitmen İmza</div><div>Canik Sanat Akademi Yönetimi</div></div>
-  <p class="no-print" style="margin-top:28px;text-align:center"><button onclick="window.print()" style="padding:10px 24px;border-radius:99px;border:0;background:#431d2c;color:#fff;font-size:14px;cursor:pointer">Yazdır / PDF Olarak Kaydet</button></p>
- </body></html>`;
- w.document.write(doc);w.document.close();
+ const yearNow=new Date().getFullYear();
+ const defaultTerm=`${yearNow}–${yearNow+1} Eğitim Dönemi`;
+ const defaultFeedback=notes.length
+  ?notes.map(n=>(n.title?n.title+': ':'')+n.note).filter(Boolean).join('\n\n')
+  :`${s.name}, ${progName} branşındaki derslerine düzenli uyum sağlamakta; teknik tutuş, ritim ve müzikal ifade çalışmalarında istikrarlı bir gelişim göstermektedir.`;
+
+ const crestUrl=new URL('logo-crest.webp',location.href).href;
+ const watermarkUrl=new URL('logo-dark.webp',location.href).href;
+
+ const htmlContent=`<div class="karne-studio no-print">
+   <div class="karne-studio-grid">
+    <label>Dönem / Karne başlığı<input type="text" id="kr-term" value="${e(defaultTerm)}"></label>
+    <label>Eğitici adı soyadı<input type="text" id="kr-inst" value="${e(inst.name)}"></label>
+    <label>Veli WhatsApp telefonu<input type="tel" id="kr-phone" placeholder="05XX XXX XX XX" value="${e(s.phone||'')}"></label>
+    <label>Veli e-posta adresi<input type="email" id="kr-email" placeholder="ornek@eposta.com" value="${e(s.email||'')}"></label>
+    <label class="kr-full">Öğrenci geri bildirim ve değerlendirme notları<textarea id="kr-feedback" rows="3">${e(defaultFeedback)}</textarea></label>
+   </div>
+   <div class="karne-share-bar">
+    <button type="button" class="wa" id="kr-wa">WhatsApp ile paylaş</button>
+    <button type="button" class="primary" id="kr-mail">E-posta ile gönder</button>
+    <button type="button" class="secondary" id="kr-copy">Metni kopyala</button>
+    <button type="button" class="secondary" id="kr-print">Yazdır / PDF kaydet</button>
+    ${family()?'':'<button type="button" class="textbtn" id="kr-save-note">Notu dosyaya da kaydet</button>'}
+   </div>
+  </div>
+  <article class="karne-sheet" id="karne-sheet">
+   <div class="karne-inner-frame">
+    <img class="karne-watermark" src="${e(watermarkUrl)}" alt="" aria-hidden="true">
+    <header class="karne-head">
+     <div class="karne-brand">
+      <img class="karne-logo" src="${e(crestUrl)}" alt="Canik Sanat Akademi logosu">
+      <div>
+       <span class="karne-eyebrow">Canik, Samsun · Kuruluş 2026</span>
+       <h3>Canik Sanat Akademi</h3>
+       <p class="karne-doc-title">Öğrenci Gelişim Karnesi</p>
+      </div>
+     </div>
+     <div class="karne-doc-meta">
+      <strong id="kr-view-term">${e(defaultTerm)}</strong>
+      <span>Düzenlenme: ${e(dateStr)}</span>
+     </div>
+    </header>
+
+    <div class="karne-id-grid">
+     <section class="karne-card">
+      <h4>Öğrenci Bilgileri</h4>
+      <dl class="karne-dl">
+       <div><dt>Adı Soyadı</dt><dd>${e(s.name)}</dd></div>
+       <div><dt>Branş ve Seviye</dt><dd>${e(progName)} · ${e(s.level)}</dd></div>
+       <div><dt>Veli Bilgisi</dt><dd>${e(s.guardian_name||'Belirtilmedi')}</dd></div>
+       <div><dt>İletişim</dt><dd>${e([s.phone,s.email].filter(Boolean).join(' · ')||'Belirtilmedi')}</dd></div>
+      </dl>
+     </section>
+     <section class="karne-card">
+      <h4>Eğitici Bilgileri</h4>
+      <dl class="karne-dl">
+       <div><dt>Eğitici Adı Soyadı</dt><dd id="kr-view-inst">${e(inst.name)}</dd></div>
+       <div><dt>Uzmanlık / Branş</dt><dd>${e(inst.branch)}</dd></div>
+       <div><dt>Akademik Birim</dt><dd>${e(inst.bio)}</dd></div>
+      </dl>
+     </section>
+    </div>
+
+    <div class="karne-stats">
+     <div><small>Katıldığı Ders</small><strong>${attended}</strong></div>
+     <div><small>İzinli</small><strong>${excused}</strong></div>
+     <div><small>Devamsızlık</small><strong>${missed}</strong></div>
+     <div><small>Katılım Oranı</small><strong>%${rate}</strong></div>
+     <div><small>Tamamlanan Ödev</small><strong>${homeworks.filter(h=>h.done).length}/${homeworks.length}</strong></div>
+    </div>
+
+    <div class="karne-academic-grid">
+     <section class="karne-subblock">
+      <h4>Çalışılan Repertuvar</h4>
+      ${repertoire.length
+       ?'<ul class="karne-list">'+repertoire.map(r=>'<li><strong>'+e(r.title)+'</strong>'+(r.stage?' <em>('+e(r.stage)+(r.bpm?' · '+r.bpm+' BPM':'')+')</em>':'')+'</li>').join('')+'</ul>'
+       :'<p class="karne-muted">Dönem repertuvarı ders planı doğrultusunda oluşturulmaktadır.</p>'}
+     </section>
+     <section class="karne-subblock">
+      <h4>Yıllık Plan ve Hedefler</h4>
+      ${plans.length
+       ?plans.map(p=>{const gs=state.goals.filter(g=>g.plan===p.id);const d=gs.filter(g=>g.done).length;return '<p class="karne-plan-title"><strong>'+e(p.title)+'</strong> ('+d+'/'+gs.length+' hedef)</p><ul class="karne-list">'+gs.map(g=>'<li>'+(g.done?'✓ ':'○ ')+e(g.title)+'</li>').join('')+'</ul>'}).join('')
+       :'<p class="karne-muted">Yıllık hedef planı ders ilerleyişine göre güncellenmektedir.</p>'}
+     </section>
+    </div>
+
+    <section class="karne-feedback-box">
+     <h4>Öğrenci Geri Bildirim Notları</h4>
+     <div class="karne-feedback-body" id="kr-view-feedback">${e(defaultFeedback)}</div>
+     ${notes.length>1?'<div class="karne-recent-notes"><small>Son Ders Kayıtlarından Başlıklar</small><ul>'+notes.map(n=>'<li><strong>'+e(n.title)+'</strong>'+(n.created?' <span>('+e(String(n.created).slice(0,10))+')</span>':'')+'</li>').join('')+'</ul></div>':''}
+    </section>
+
+    <footer class="karne-signatures">
+     <div><strong id="kr-sign-inst">${e(inst.name)}</strong><span>Branş Eğiticisi</span></div>
+     <div class="karne-stamp"><span>Canik Sanat Akademi</span><small>Canik · Samsun</small></div>
+     <div><strong>Akademi Yönetimi</strong><span>Onay ve Mühür</span></div>
+    </footer>
+   </div>
+  </article>`;
+
+ const dlg=document.getElementById('dialog');
+ dlg.classList.add('karne-modal');
+ dialog('Öğrenci Gelişim Karnesi',htmlContent);
+ dlg.addEventListener('close',()=>dlg.classList.remove('karne-modal'),{once:true});
+
+ const termEl=document.getElementById('kr-term');
+ const instEl=document.getElementById('kr-inst');
+ const phoneEl=document.getElementById('kr-phone');
+ const emailEl=document.getElementById('kr-email');
+ const fbEl=document.getElementById('kr-feedback');
+
+ const syncPreview=()=>{
+  document.getElementById('kr-view-term').textContent=termEl.value||'Eğitim Dönemi';
+  document.getElementById('kr-view-inst').textContent=instEl.value||inst.name;
+  document.getElementById('kr-sign-inst').textContent=instEl.value||inst.name;
+  document.getElementById('kr-view-feedback').textContent=fbEl.value||'';
+ };
+ [termEl,instEl,fbEl].forEach(el=>el?.addEventListener('input',syncPreview));
+
+ const buildShareText=()=>{
+  const repLines=repertoire.length?repertoire.map(r=>'  • '+r.title+(r.stage?' ('+r.stage+(r.bpm?' · '+r.bpm+' BPM':'')+')':'')):['  • Dönem repertuvarı çalışılıyor'];
+  const planLines=plans.flatMap(p=>{const gs=state.goals.filter(g=>g.plan===p.id);return ['  • '+p.title+' ('+gs.filter(g=>g.done).length+'/'+gs.length+' hedef tamamlandı)']});
+  return [
+   '🎼 CANİK SANAT AKADEMİ — ÖĞRENCİ GELİŞİM KARNESİ',
+   'Dönem: '+(termEl.value||defaultTerm)+' | Tarih: '+dateStr,
+   '────────────────────────',
+   '👤 ÖĞRENCİ BİLGİLERİ',
+   '• Adı Soyadı: '+s.name,
+   '• Branş & Seviye: '+progName+' · '+s.level,
+   s.guardian_name?'• Veli: '+s.guardian_name:'',
+   '• Katılım: '+attended+' Katıldı, '+excused+' İzinli, '+missed+' Devamsızlık (%'+rate+')',
+   '',
+   '🎓 EĞİTİCİ BİLGİLERİ',
+   '• Eğitici: '+(instEl.value||inst.name)+' ('+inst.branch+')',
+   '',
+   '🎵 REPERTUVAR VE HEDEFLER',
+   ...repLines,
+   ...planLines,
+   '',
+   '📝 ÖĞRENCİ GERİ BİLDİRİM NOTLARI',
+   (fbEl.value||'').trim(),
+   '────────────────────────',
+   'Canik Sanat Akademi · Canik, Samsun'
+  ].filter(v=>v!==null&&v!==undefined).join('\n').replace(/\n{3,}/g,'\n\n');
+ };
+
+ document.getElementById('kr-wa').onclick=()=>{
+  let ph=(phoneEl.value||'').replace(/\D/g,'');
+  if(ph.length===11&&ph[0]==='0')ph='90'+ph.slice(1);
+  else if(ph.length===10)ph='90'+ph;
+  const target=ph?'https://wa.me/'+ph+'?text=':'https://wa.me/?text=';
+  window.open(target+encodeURIComponent(buildShareText()),'_blank','noopener,noreferrer');
+ };
+
+ document.getElementById('kr-mail').onclick=()=>{
+  const to=(emailEl.value||'').trim();
+  const subject='Canik Sanat Akademi — '+s.name+' Gelişim Karnesi ('+(termEl.value||defaultTerm)+')';
+  const body=buildShareText();
+  location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+ };
+
+ document.getElementById('kr-copy').onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(buildShareText());
+   message('Karne metni panoya kopyalandı.');
+  }catch{
+   message('Kopyalama başarısız oldu.');
+  }
+ };
+
+ document.getElementById('kr-print').onclick=()=>window.print();
+
+ const saveBtn=document.getElementById('kr-save-note');
+ if(saveBtn){
+  saveBtn.onclick=async()=>{
+   const text=(fbEl.value||'').trim();
+   if(!text){message('Kaydedilecek geri bildirim notu girin.');return}
+   saveBtn.disabled=true;
+   try{
+    await api('action/progress',{student:s.id,kind:'Ders özeti',title:(termEl.value||'Dönem')+' Karne Değerlendirmesi',note:text,visible:true});
+    await refresh();
+    message('Geri bildirim notu öğrenci dosyasına kaydedildi.');
+   }catch(err){message(err.message)}finally{saveBtn.disabled=false}
+  };
+ }
 }
 
 function openWhatsappModal(id){
@@ -432,7 +603,7 @@ async function action(op,id){
     message('Parolanız güncellendi.');
    },'Parolayı güncelle');
  }
- if(op==='printReport')return printReport(id);
+ if(op==='printReport')return openReportCard(id);
  if(op==='share')return openWhatsappModal(id);
  if(op==='session')return lessonDialog(id);
  if(op==='schedule')return scheduleModal(selectedDay);
@@ -445,6 +616,7 @@ async function action(op,id){
    +select('level','Seviye',['Başlangıç','Orta','İleri'],s.level)
    +input('guardian_name','Veli adı soyadı (isteğe bağlı)','text',s.guardian_name||'','')
    +input('phone','WhatsApp telefonu','tel',s.phone||'','')
+   +input('email','Veli / öğrenci e-posta adresi (isteğe bağlı)','email',s.email||'','')
    +select('teacher','Eğitmen',[['','Daha sonra'],...options(state.teachers)],'','')
    +check('photo_consent','Görsel paylaşım izni var',!!s.photo_consent)
    +(id?check('active','Aktif öğrenci (işaret kaldırılırsa arşive alınır)',s.active!==false):''),{id});
@@ -504,8 +676,8 @@ async function action(op,id){
 async function manageAction(op,id){
  if(!admin())return;
  if(op==='exportStudents'){
-  return downloadCsv('canik-ogrenciler.csv',['Ad Soyad','Branş','Seviye','Durum','Veli Adı','Telefon','Görsel İzni'],
-   state.students.map(s=>[s.name,label(state.programs,s.program),s.level,s.active===false?'Arşiv':'Aktif',s.guardian_name||'',s.phone||'',s.photo_consent?'Evet':'Hayır']));
+  return downloadCsv('canik-ogrenciler.csv',['Ad Soyad','Branş','Seviye','Durum','Veli Adı','Telefon','E-posta','Görsel İzni'],
+   state.students.map(s=>[s.name,label(state.programs,s.program),s.level,s.active===false?'Arşiv':'Aktif',s.guardian_name||'',s.phone||'',s.email||'',s.photo_consent?'Evet':'Hayır']));
  }
  if(op==='exportSessions'){
   return downloadCsv('canik-ders-programi.csv',['Tarih/Saat','Branş','Eğitmen','Derslik','Öğrenciler','Durum','Konu'],
@@ -519,19 +691,21 @@ async function manageAction(op,id){
  }
  if(op==='convertApplication'){
   const a=byId(state.applications||[],id);if(!a)return;
+  const isMail=String(a.contact||'').includes('@');
   return generic('convertApplication','Başvuruyu öğrenciye dönüştür',
    input('name','Öğrenci adı soyadı','text',a.name)
    +select('program','Branş',options(state.programs),a.program)
    +select('level','Seviye',['Başlangıç','Orta','İleri'],'Başlangıç')
    +input('guardian_name','Veli adı soyadı (isteğe bağlı)','text','','')
-   +input('phone','Telefon','tel',/^[+0-9 ()-]{7,25}$/.test(a.contact)?a.contact:'','')
+   +input('phone','Telefon','tel',!isMail&&/^[+0-9 ()-]{7,25}$/.test(a.contact)?a.contact:'','')
+   +input('email','E-posta (isteğe bağlı)','email',isMail?a.contact:'','')
    +select('teacher','Eğitmen ata (isteğe bağlı)',[['','Daha sonra'],...options(state.teachers)],'',''),{id});
  }
  if(op==='account')return generic(op,'Kullanıcı hesabı oluştur',input('name','Ad soyad')+input('login','Kullanıcı adı')+input('password','İlk parola','password','','minlength="10" maxlength="150" required')+select('role','Rol',[['family','Veli / Öğrenci'],['teacher','Eğitmen'],['admin','Yönetici']])+choices('students','Veli / Öğrenci rolü için bağlı öğrenciler',state.students)+select('teacher','Eğitmen rolü için mevcut eğitmen',[['','Yeni eğitmen'],...options(state.teachers.filter(t=>!t.profile_id))],'',''));
  if(op==='link')return generic(op,'Veli–öğrenci bağlantısı',select('profile','Veli / öğrenci hesabı',options(state.accounts.filter(a=>a.role==='family')))+stud()+check('remove','Bu bağlantıyı kaldır')+list(state.links,l=>line(label(state.accounts,l.profile),label(state.students,l.student))));
  if(op==='assign')return generic(op,'Öğrenci ata',teach()+stud());
  if(op==='room')return generic(op,'Derslik ekle',input('name','Derslik adı')+input('capacity','Kapasite','number',1,'required min="1" max="100"'));
- if(op==='settings'){const s=state.settings;return generic(op,'Kurum ayarları',input('wa','Kurumsal WhatsApp (ülke koduyla)','tel',s.wa,'')+input('hours','Telafi için asgari bildirim (saat)','number',s.hours,'min="0" max="720" required')+area('notice','Başvuru aydınlatma metni · metin yayımlandığında başvurular açılır',s.notice)+area('memo','Eğitmenlerle paylaşılacak kurum notu',s.memo))}
+ if(op==='settings'){const s=state.settings;return generic(op,'Kurum ayarları',input('wa','Kurumsal WhatsApp (ülke koduyla)','tel',s.wa,'')+area('address','Açık adres (netleştiğinde doldurun; boş bırakılırsa hazırlanıyor bilgisi görünür)',s.address||'')+input('map_url','Google Haritalar bağlantısı veya yerleştirme (embed) adresi','text',s.map_url||'','')+input('hours','Telafi için asgari bildirim (saat)','number',s.hours,'min="0" max="720" required')+area('notice','Başvuru aydınlatma metni · metin yayımlandığında başvurular açılır',s.notice)+area('memo','Eğitmenlerle paylaşılacak kurum notu',s.memo))}
  if(op==='program'){const p=byId(state.programs,id);return generic(op,p.name,input('ages','Yaş grubu','text',p.ages)+select('mode','Biçim',['Birebir','Grup','Birebir ve grup'],p.mode)+input('minutes','Ders süresi','number',p.minutes),{id})}
  if(op==='teacher'){const t=byId(state.teachers,id);const current=await api('public');const published=current.teachers.find(x=>x.id===id);
   const boxes=state.programs.map(p=>'<label class="tick"><input type="checkbox" name="programs" value="'+p.id+'" '+((t.program_ids||[]).includes(p.id)||published?.programs.includes(p.name)?'checked':'')+'>'+e(p.name)+'</label>').join('');
