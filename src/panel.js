@@ -5,7 +5,7 @@ let state,route,selectedStudent='',selectedDay=day(new Date()),calendarMode='wee
 let teacherFilter='',roomFilter='',studentQuery='',programFilter='',statusFilter='active',refresh;
 
 const names={'admin':'Yönetici','teacher':'Eğitmen','family':'Veli / Öğrenci'};
-const headings={defter:'Akademi Defteri',takvim:'Ders takvimi',ogrenciler:'Öğrenci dosyaları',planlar:'Yıllık planlar',sosyal:'CSA Sosyal',yonetim:'Akademi yönetimi'};
+const headings={defter:'Akademi Defteri',takvim:'Ders takvimi',ogrenciler:'Öğrenci dosyaları',planlar:'Yıllık planlar',lab:'CSA Lab',sosyal:'CSA Lab',yonetim:'Akademi yönetimi'};
 const stages=['Çalışılıyor','Prova','Sahneye Hazır','Tamamlandı'];
 const dayNames=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
 
@@ -273,12 +273,13 @@ function management(){
 }
 
 function html(){
- const nav=family()?[]:[['defter','Özet'],['takvim','Takvim'],['ogrenciler','Öğrenciler'],['planlar','Planlar'],['sosyal','CSA Sosyal'],...(admin()?[['yonetim','Yönetim']]:[])];
- document.getElementById('tabs').innerHTML=nav.map(([id,text])=>'<a class="'+(route===id?'on':'')+'" href="#'+id+'">'+text+'</a>').join('');
+ const nav=family()?[]:[['defter','Özet'],['takvim','Takvim'],['ogrenciler','Öğrenciler'],['planlar','Planlar'],['lab','CSA Lab'],...(admin()?[['yonetim','Yönetim']]:[])];
+ const activeNav=route==='sosyal'?'lab':route;
+ document.getElementById('tabs').innerHTML=nav.map(([id,text])=>'<a class="'+(activeNav===id?'on':'')+'" href="#'+id+'">'+text+'</a>').join('');
  let body;
  if(family())body=studentFile();
  else if(route==='yonetim'&&admin())body=management();
- else if(route==='sosyal')body=renderSocialStudio(state);
+ else if(route==='lab'||route==='sosyal')body=renderSocialStudio(state);
  else if(route==='takvim')body=calendar();
  else if(route==='planlar')body=bar(studentSelect(),act('plan','+ Yıllık plan ata'))+block('Yıllık çalışma planları',plansView());
  else if(route==='ogrenciler')body=studentDirectory()+studentFile();
@@ -291,7 +292,7 @@ function paint(){
  const keepSearch=focusEl&&focusEl.name==='studentQuery';
  const pos=keepSearch?focusEl.selectionStart:null;
  document.getElementById('page').innerHTML=html();
- if(route==='sosyal'&&!family())mountSocialStudio(state,paint,refresh);
+ if((route==='lab'||route==='sosyal')&&!family())mountSocialStudio(state,paint,refresh);
  if(keepSearch){
   const el=document.querySelector('input[name="studentQuery"]');
   if(el){el.focus();if(pos!==null)el.setSelectionRange(pos,pos)}
