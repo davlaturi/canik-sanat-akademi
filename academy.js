@@ -6,7 +6,10 @@ const branches = {
   Şan: ['Vokal', 'Kendi sesinle.', 'Nefes, artikülasyon ve ses egzersizleriyle sesinizi tanıyın. Seçilen eserler üzerinde ifade ve yorum çalışın.', 'Nefes', 'Diksiyon', 'Yorum'],
   Flüt: ['Üflemeliler', 'Nefesten melodiye.', 'Nefes yönetimi, ses üretimi ve parmak geçişlerini kısa melodilerle bir araya getirin.', 'Nefes', 'Artikülasyon', 'Parmak tekniği'],
   Çello: ['Yaylılar', 'Derin bir tını.', 'Açık tel çalışmalarıyla başlayan yolculuğu yay tekniği, pozisyon geçişleri ve repertuvarla sürdürün.', 'Yay tekniği', 'Pozisyon', 'Repertuvar'],
-  Davul: ['Vurmalılar', 'Ritmi hisset.', 'Baget kontrolü, temel vuruşlar ve koordinasyon çalışmalarıyla parçanın temposunu taşıyın.', 'Baget', 'Koordinasyon', 'Tempo']
+  Davul: ['Vurmalılar', 'Ritmi hisset.', 'Baget kontrolü, temel vuruşlar ve koordinasyon çalışmalarıyla parçanın temposunu taşıyın.', 'Baget', 'Koordinasyon', 'Tempo'],
+  Ney: ['Üflemeliler', 'Nefesin dinginliği.', 'Üfleme tekniği, perde hâkimiyeti ve Türk müziği makamlarıyla dingin ve derin bir ses dünyası kurun.', 'Üfleme tekniği', 'Perde hâkimiyeti', 'Makam & repertuvar'],
+  Kanun: ['Telliler', 'Mızrabın zarafeti.', 'Mandal kullanımı, iki el mızrap koordinasyonu ve klasik Türk müziği saz eserleriyle ilerleyin.', 'Mızrap tekniği', 'Mandal kullanımı', 'Saz eserleri'],
+  Ud: ['Telliler', 'Makamın sıcak tınısı.', 'Perdesiz klavyede temiz entonasyon, mızrap hâkimiyeti ve makam repertuvarı üzerine bireysel çalışma.', 'Entonasyon', 'Mızrap tekniği', 'Makam bilgisi']
 };
 const branchKeys = Object.keys(branches);
 function academyHome(){
@@ -14,8 +17,8 @@ function academyHome(){
     <video class="recital-film" poster="piyano-kapak.webp" muted playsinline loop preload="none" aria-hidden="true"></video>
     <div class="stage-inner"><div class="place"><span class="place-rule" aria-hidden="true"></span><span>Canik, Samsun · Kuruluş 2026</span></div>
     <h1 id="academy-title">Canik Sanat<br>Akademi</h1>
-    <p>Enstrüman ve şan eğitimi. İlk notadan sahneye,<br class="wide-only"> kendi temponuzda, özenle ilerleyin.</p>
-    <div class="stage-actions"><a href="#branslar" class="brass-button">Branşları keşfet <span aria-hidden="true">→</span></a><a href="#egitim" class="light-link">Dersler nasıl ilerler?</a></div></div>
+    <p>Enstrüman, şan ve resim eğitimi. İlk notadan ve çizgiden sahneye,<br class="wide-only"> kendi temponuzda, özenle ilerleyin.</p>
+    <div class="stage-actions"><a href="#branslar" class="brass-button">Branşları keşfet <span aria-hidden="true">→</span></a><a href="#resim" class="light-link">Resim kursları</a><a href="#iletisim" class="light-link">İletişim ve konum</a></div></div>
     <div class="recital-controls" role="group" aria-label="Kapak oynatımı">
       <span class="recital-caption" aria-hidden="true">Vivaldi · Dört Mevsim</span>
       <button type="button" id="score-sound">Dört Mevsim’i dinle</button>
@@ -23,27 +26,42 @@ function academyHome(){
     </div><div class="score-edge" aria-hidden="true"></div></section>
     <section class="pillars-strip" aria-label="Akademi öne çıkanlar">
       <div class="pillars-inner">
-        <div class="pillar"><strong>08 Branş</strong><span>Enstrüman ve şan disiplinleri</span></div>
-        <div class="pillar"><strong>Birebir &amp; Grup</strong><span>Seviyeye özel ders biçimi</span></div>
-        <div class="pillar"><strong>Yıllık Plan</strong><span>Hedef odaklı repertuvar takibi</span></div>
-        <div class="pillar"><strong>Akademi Defteri</strong><span>Ödev, nota ve veli bilgilendirme</span></div>
+        <div class="pillar"><strong>11 Müzik Branşı</strong><span>Enstrüman ve şan disiplinleri</span></div>
+        <div class="pillar"><strong>Resim Kursları</strong><span>Görsel sanatlar ve atölye eğitimi</span></div>
+        <div class="pillar"><strong>+6 Yaş · 60 Dk</strong><span>Tüm branşlarda standart ders süresi</span></div>
+        <div class="pillar"><strong>Birebir &amp; Grup</strong><span>Seviyeye özel düzenli takip</span></div>
       </div>
     </section>
     <section class="catalog" id="branslar" aria-labelledby="catalog-title">
-    <div class="catalog-head"><div><span class="section-eyebrow">Konservatuvar Disiplinleri</span><h2 id="catalog-title">Eğitim branşları</h2></div><p>Çalışma konularını ve ders detaylarını görmek için bir branş seçin.</p></div>
-    <div class="instrument-tabs" role="tablist" aria-label="Branş seçimi">${branchKeys.map(name=>`<button type="button" data-branch="${name}" aria-pressed="false">${name}</button>`).join('')}</div>
+    <div class="catalog-head"><div><span class="section-eyebrow">Müzik Disiplinleri</span><h2 id="catalog-title">Eğitim branşları</h2></div><p>Çalışma konularını ve ders detaylarını görmek için bir branş seçin. Tüm derslerimiz +6 yaş ve 60 dakikadır.</p></div>
+    <div class="instrument-tabs" role="group" aria-label="Branş seçimi">${branchKeys.map(name=>`<button type="button" data-branch="${name}" aria-pressed="false">${name}</button>`).join('')}</div>
     <article id="branch-detail" aria-live="polite"></article></section>
+    <section id="resim" class="education painting-section" aria-labelledby="resim-title">
+    <div class="catalog-head"><div><span class="section-eyebrow">Görsel Sanatlar</span><h2 id="resim-title">Resim kursları</h2></div><p>Çocuklar, gençler ve yetişkinler için temel çizim, renk bilgisi ve farklı boya teknikleriyle atölye eğitimi.</p></div>
+    <ol class="method-grid">
+      <li><span class="step-num" aria-hidden="true">I</span><h3>Temel çizim ve desen</h3><p>Karakalem, oran-orantı, ışık-gölge, perspektif ve gözlem becerilerini geliştiren temel desen çalışmaları.</p></li>
+      <li><span class="step-num" aria-hidden="true">II</span><h3>Renk ve boya teknikleri</h3><p>Suluboya, akrilik, pastel ve guaj teknikleriyle özgün kompozisyon ve sanatsal ifade atölyeleri.</p></li>
+      <li><span class="step-num" aria-hidden="true">III</span><h3>Bireysel atölye takibi</h3><p>Görsel sanatlar eğitmenlerimiz eşliğinde her öğrencinin yaşına ve seviyesine uygun adım adım ilerleyiş.</p></li>
+    </ol>
+    <div class="painting-facts">
+      <dl class="program-facts">
+        <div><dt>Yaş grubu</dt><dd>+6 yaş</dd></div>
+        <div><dt>Ders biçimi</dt><dd>Birebir ve grup</dd></div>
+        <div><dt>Süre</dt><dd>60 dakika</dd></div>
+      </dl>
+      <a class="primary" href="https://wa.me/message/RNFDSIGIQPIOC1" target="_blank" rel="noopener noreferrer">Resim kursu için WhatsApp’tan bilgi al</a>
+    </div></section>
     <section id="egitim" class="education"><div class="education-head"><div><span class="section-eyebrow">Pedagojik Yaklaşım</span><h2>Dersler nasıl ilerler?</h2></div><img class="education-seal" src="logo-crest.webp" alt="Canik Sanat Akademi 2026 arması" width="104" height="104" loading="lazy" decoding="async"></div>
-    <ol class="method-grid"><li><span class="step-num" aria-hidden="true">I</span><h3>Seviye ve hedef</h3><p>Öğrencinin seviyesi ve çalışmak istediği eserler, yıllık planın başlangıç noktasını oluşturur.</p></li>
-    <li><span class="step-num" aria-hidden="true">II</span><h3>Ders ve prova</h3><p>Eğitmenle yapılan dersler takvime işlenir. Teknik çalışmalar ve repertuvar, öğrencinin ilerleyişine göre düzenlenir.</p></li>
-    <li><span class="step-num" aria-hidden="true">III</span><h3>Gelişim takibi</h3><p>Tamamlanan hedefler ve ders notları Akademi Defteri’ne kaydedilir. Eğitmen, gelişim özetini WhatsApp üzerinden paylaşabilir.</p></li></ol></section>
+    <ol class="method-grid"><li><span class="step-num" aria-hidden="true">I</span><h3>Seviye ve hedef</h3><p>Öğrencinin seviyesi ve çalışmak istediği alanlar, yıllık çalışma planının başlangıç noktasını oluşturur.</p></li>
+    <li><span class="step-num" aria-hidden="true">II</span><h3>Ders ve prova</h3><p>Haftalık 60 dakikalık derslerde teknik çalışmalar, repertuvar ve atölye uygulamaları öğrencinin ilerleyişine göre düzenlenir.</p></li>
+    <li><span class="step-num" aria-hidden="true">III</span><h3>Gelişim takibi</h3><p>Tamamlanan hedefler ve ders değerlendirmeleri eğitmen tarafından düzenli olarak takip edilir; gelişim özeti veli ile paylaşılır.</p></li></ol></section>
     <section class="atelier-section" aria-label="Prova ve sahne kültürü">
       <div class="atelier-band">
         <div class="atelier-copy">
-          <span class="section-eyebrow is-light">Sahne ve Prova Kültürü</span>
+          <span class="section-eyebrow is-light">Sahne ve Atölye Kültürü</span>
           <h2>İlk etütten dinletiye, disiplinli bir sanat ortamı.</h2>
-          <p>Düzenli teknik çalışma, doğru enstrüman hâkimiyeti ve her öğrencinin kendi ritmine saygı duyan bireysel takip bir arada yürütülür.</p>
-          <div class="atelier-actions"><a href="#branslar" class="brass-button">Programları incele <span aria-hidden="true">→</span></a></div>
+          <p>Düzenli teknik çalışma, doğru enstrüman ve çizim hâkimiyeti ve her öğrencinin kendi ritmine saygı duyan bireysel takip bir arada yürütülür.</p>
+          <div class="atelier-actions"><a href="https://wa.me/message/RNFDSIGIQPIOC1" target="_blank" rel="noopener noreferrer" class="brass-button">WhatsApp ile iletişime geç <span aria-hidden="true">→</span></a></div>
         </div>
         <div class="atelier-visual" aria-hidden="true"><img src="prova.webp" alt="" loading="lazy" decoding="async"></div>
       </div>
@@ -66,9 +84,9 @@ function syncHeader(){
 window.addEventListener('scroll',syncHeader,{passive:true});
 syncHeader();
 function drawNavigation(route){
-  const home=['genel','branslar','egitim','iletisim'].includes(route);
+  const home=['genel','branslar','resim','egitim','iletisim'].includes(route);
   document.body.classList.toggle('visitor',home);
-  const links=home?[['genel','Akademi'],['branslar','Branşlar'],['egitim','Eğitim yaklaşımı'],['iletisim','İletişim']]:[];
+  const links=home?[['genel','Ana Sayfa'],['branslar','Müzik Branşları'],['resim','Resim Kursları'],['egitim','Eğitim Yaklaşımı'],['iletisim','İletişim']]:[];
   $('tabs').innerHTML=links.map(([id,label])=>`<a href="#${id}" ${id===route?'class="on" aria-current="page"':''}>${label}</a>`).join('');
   return home;
 }

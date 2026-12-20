@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'canik-akademi-pages-demo-v2';
+const STORAGE_KEY = 'canik-akademi-pages-demo-v3';
 const SESSION_KEY = 'canik-akademi-pages-user-v1';
 
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Math.random().toString(36).slice(2) + Date.now().toString(36));
@@ -8,14 +8,18 @@ const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDa
 function buildInitialState() {
   const today = istanbulDay();
   const programs = [
-    {id: 'p-piyano',  name: 'Piyano',  ages: '5+ yaş',  mode: 'Birebir',         minutes: 45},
-    {id: 'p-keman',   name: 'Keman',   ages: '6+ yaş',  mode: 'Birebir',         minutes: 45},
-    {id: 'p-gitar',   name: 'Gitar',   ages: '7+ yaş',  mode: 'Birebir ve grup', minutes: 50},
-    {id: 'p-baglama', name: 'Bağlama', ages: '8+ yaş',  mode: 'Birebir ve grup', minutes: 50},
-    {id: 'p-san',     name: 'Şan',     ages: '12+ yaş', mode: 'Birebir',         minutes: 45},
-    {id: 'p-flut',    name: 'Flüt',    ages: '8+ yaş',  mode: 'Birebir',         minutes: 45},
-    {id: 'p-cello',   name: 'Çello',   ages: '8+ yaş',  mode: 'Birebir',         minutes: 45},
-    {id: 'p-davul',   name: 'Davul',   ages: '6+ yaş',  mode: 'Birebir',         minutes: 45}
+    {id: 'p-piyano',  name: 'Piyano',  ages: '+6 yaş', mode: 'Birebir',         minutes: 60},
+    {id: 'p-keman',   name: 'Keman',   ages: '+6 yaş', mode: 'Birebir',         minutes: 60},
+    {id: 'p-gitar',   name: 'Gitar',   ages: '+6 yaş', mode: 'Birebir ve grup', minutes: 60},
+    {id: 'p-baglama', name: 'Bağlama', ages: '+6 yaş', mode: 'Birebir ve grup', minutes: 60},
+    {id: 'p-san',     name: 'Şan',     ages: '+6 yaş', mode: 'Birebir',         minutes: 60},
+    {id: 'p-flut',    name: 'Flüt',    ages: '+6 yaş', mode: 'Birebir',         minutes: 60},
+    {id: 'p-cello',   name: 'Çello',   ages: '+6 yaş', mode: 'Birebir',         minutes: 60},
+    {id: 'p-davul',   name: 'Davul',   ages: '+6 yaş', mode: 'Birebir',         minutes: 60},
+    {id: 'p-ney',     name: 'Ney',     ages: '+6 yaş', mode: 'Birebir',         minutes: 60},
+    {id: 'p-kanun',   name: 'Kanun',   ages: '+6 yaş', mode: 'Birebir',         minutes: 60},
+    {id: 'p-ud',      name: 'Ud',      ages: '+6 yaş', mode: 'Birebir',         minutes: 60},
+    {id: 'p-resim',   name: 'Resim',   ages: '+6 yaş', mode: 'Birebir ve grup', minutes: 60}
   ];
   const pByName = Object.fromEntries(programs.map(p => [p.name, p.id]));
 
@@ -37,10 +41,15 @@ function buildInitialState() {
   ];
 
   const teachers = [
-    {id: 't-elif',  profile_id: 'u-elif',  name: 'Elif Demir',   bio: 'Konservatuvar piyano ve şan bölümü mezunu; çocuk ve yetişkin repertuvar çalışmaları.', media: '', published: true, program_ids: [pByName['Piyano'], pByName['Şan']]},
-    {id: 't-kerem', profile_id: 'u-kerem', name: 'Kerem Aydın',  bio: 'Oda müziği ve yaylı çalgılar eğitmeni; keman ve çello teknik gelişim programı.', media: '', published: true, program_ids: [pByName['Keman'], pByName['Çello']]},
-    {id: 't-murat', profile_id: 'u-murat', name: 'Murat Öztürk', bio: 'Klasik gitar ve bağlama eğitmeni; birebir ve grup eşlik atölyeleri.', media: '', published: true, program_ids: [pByName['Gitar'], pByName['Bağlama']]},
-    {id: 't-seda',  profile_id: 'u-seda',  name: 'Seda Karaca',  bio: 'Yan flüt ve ritim/davul eğitmeni; nefes kontrolü ve koordinasyon çalışmaları.', media: '', published: true, program_ids: [pByName['Flüt'], pByName['Davul']]}
+    {id: 't-suna',   profile_id: null,      name: 'Suna Alan',            bio: 'Görsel Sanatlar',  media: '', published: true,  program_ids: [pByName['Resim']]},
+    {id: 't-ozgur',  profile_id: null,      name: 'Özgür Feryat Şenocak', bio: 'Müzik Öğretmeni',  media: '', published: true,  program_ids: []},
+    {id: 't-kubra',  profile_id: null,      name: 'Kübra Koçyiğit',       bio: 'Müzik Öğretmeni',  media: '', published: true,  program_ids: []},
+    {id: 't-mehmet', profile_id: null,      name: 'Mehmet Ali Erdoğan',   bio: 'Müzik Öğretmeni',  media: '', published: true,  program_ids: []},
+    {id: 't-tuba',   profile_id: null,      name: 'Tuba Eroğlu',          bio: 'Görsel Sanatlar',  media: '', published: true,  program_ids: [pByName['Resim']]},
+    {id: 't-elif',   profile_id: 'u-elif',  name: 'Elif Demir',           bio: 'Piyano ve Şan',    media: '', published: false, program_ids: [pByName['Piyano'], pByName['Şan']]},
+    {id: 't-kerem',  profile_id: 'u-kerem', name: 'Kerem Aydın',          bio: 'Keman ve Çello',   media: '', published: false, program_ids: [pByName['Keman'], pByName['Çello']]},
+    {id: 't-murat',  profile_id: 'u-murat', name: 'Murat Öztürk',         bio: 'Gitar ve Bağlama', media: '', published: false, program_ids: [pByName['Gitar'], pByName['Bağlama']]},
+    {id: 't-seda',   profile_id: 'u-seda',  name: 'Seda Karaca',          bio: 'Flüt ve Davul',    media: '', published: false, program_ids: [pByName['Flüt'], pByName['Davul']]}
   ];
 
   const rawStudents = [
@@ -136,9 +145,9 @@ function buildInitialState() {
   ];
 
   const content = [
-    {id: 'c-1', kind: 'faq', title: 'Deneme dersine nasıl başvurabilirim?', body: 'Branşınızı ve uygun olduğunuz saatleri ücretsiz deneme dersi başvuru formunda belirtebilirsiniz.', media: ''},
-    {id: 'c-2', kind: 'faq', title: 'Ders programımı ve ödevlerimi nereden takip edebilirim?', body: 'Akademi Defteri hesabınızda haftalık dersleriniz, ödevleriniz, repertuvar aşamalarınız ve eğitmen notlarınız yer alır.', media: ''},
-    {id: 'c-3', kind: 'faq', title: 'Gelemediğim dersler için telafi hakkı var mı?', body: 'Derse en az 24 saat kala bildirilen iptallerde otomatik telafi kredisi tanımlanır.', media: ''}
+    {id: 'c-1', kind: 'faq', title: 'Derslere nasıl kayıt olabilirim?', body: '0551 875 86 56 numaralı telefondan veya WhatsApp hattımız üzerinden doğrudan bilgi alıp kayıt oluşturabilirsiniz.', media: ''},
+    {id: 'c-2', kind: 'faq', title: 'Yaş grubu ve ders süreleri nasıldır?', body: 'Tüm müzik ve resim kurslarımız +6 yaş için uygundur ve her ders 60 dakika sürer.', media: ''},
+    {id: 'c-3', kind: 'faq', title: 'Gelemediğim dersler için telafi hakkı var mı?', body: 'Derse en az 24 saat kala bildirilen iptallerde eğitmeninizle birlikte uygun bir telafi saati planlanır.', media: ''}
   ];
 
   const applications = [
@@ -148,13 +157,13 @@ function buildInitialState() {
   ];
 
   const settings = {
-    wa: '905551002026',
-    address: '',
-    map_url: '',
+    wa: 'https://wa.me/message/RNFDSIGIQPIOC1',
+    address: 'Canik Sanat Akademi C.S.A., Hasköy, 55080 Canik/Samsun',
+    map_url: 'https://maps.app.goo.gl/JCeW9DD81Q1VcMvL6?g_st=aw',
     hours: 24,
-    notice: 'Canik Sanat Akademi deneme dersi başvurusu kapsamında paylaştığınız iletişim bilgileri yalnızca ders planlaması ve bilgilendirme amacıyla kullanılır.',
+    notice: 'Canik Sanat Akademi başvuru kapsamında paylaştığınız iletişim bilgileri yalnızca ders planlaması ve bilgilendirme amacıyla kullanılır.',
     notice_version: 2,
-    memo: 'Aralık sonu Kış Dinletisi için "Sahneye Hazır" aşamasındaki öğrencilerin eser sürelerini Cuma akşamına kadar kontrol edelim.'
+    memo: 'Ders ve atölye planlamaları için güncel program listesini kontrol edelim.'
   };
 
   return {programs, rooms, accounts, teachers, students, staff_students, links, sessions, participants, credits, progress, materials: {}, plans, goals, notifications: [], content, applications, settings};
@@ -418,7 +427,9 @@ export async function localApi(path, body) {
     if (op === 'settings') {
       const mapRaw = String(body.map_url || '').trim();
       const mapSrc = mapRaw.match(/src=["']([^"']+)["']/i)?.[1] || mapRaw;
-      Object.assign(db.settings, {wa: String(body.wa || '').replace(/\D/g, ''), address: String(body.address || '').trim(), map_url: mapSrc, hours: Number(body.hours), notice: body.notice || '', memo: body.memo || ''});
+      const waRaw = String(body.wa || '').trim();
+      const waClean = /^https:\/\/wa\.me\//i.test(waRaw) ? waRaw : waRaw.replace(/\D/g, '');
+      Object.assign(db.settings, {wa: waClean, address: String(body.address || '').trim(), map_url: mapSrc, hours: Number(body.hours), notice: body.notice || '', memo: body.memo || ''});
       saveDb(db); return {ok: true};
     }
     if (op === 'program') { const p = db.programs.find(x => x.id === body.id); if (p) Object.assign(p, {ages: body.ages, mode: body.mode, minutes: Number(body.minutes)}); saveDb(db); return {ok: true}; }
