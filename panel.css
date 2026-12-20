@@ -563,6 +563,7 @@ body:not(.visitor) .bar{flex-wrap:wrap}
 .swatch-karakalem{background:linear-gradient(135deg,#2c2729 0%,#9e8e7d 36%,#faf6ee 74%,#c6a473 100%)}
 .swatch-galeri{background:linear-gradient(135deg,#132c26 0%,#091311 66%,#e6c48c 100%)}
 .swatch-cumhuriyet{background:linear-gradient(135deg,#8d1422 0%,#39070e 66%,#f0cf90 100%)}
+.swatch-canakkale{background:linear-gradient(135deg,#4f0d16 0%,#1f060a 58%,#d99858 100%)}
 .swatch-bayram{background:linear-gradient(135deg,#173157 0%,#091325 66%,#f0cf90 100%)}
 .swatch-cocuk{background:linear-gradient(135deg,#c9313d 0%,#5698d4 40%,#fdf8ee 72%,#e6b45a 100%)}
 .swatch-yilbasi{background:linear-gradient(135deg,#162f2f 0%,#140e19 62%,#f4d898 100%)}
