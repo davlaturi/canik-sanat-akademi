@@ -1,6 +1,4 @@
 import {api,e,options,input,select,check,area,dialog,message} from './ui.js';
-const DEFAULT_PHONE='0551 875 86 56';
-const DEFAULT_PHONE_TEL='+905518758656';
 const DEFAULT_WA_URL='https://wa.me/message/RNFDSIGIQPIOC1';
 const DEFAULT_ADDRESS='Canik Sanat Akademi C.S.A., Hasköy, 55080 Canik/Samsun';
 const DEFAULT_MAP_URL='https://maps.app.goo.gl/JCeW9DD81Q1VcMvL6?g_st=aw';
@@ -40,10 +38,6 @@ function locationSection(settings={}){
      </div>
     </div>
     <address class="location-address">${e(addr)}</address>
-    <div class="location-contact">
-     <span class="copy-eyebrow">İletişim Telefonu</span>
-     <a class="location-phone" href="tel:${DEFAULT_PHONE_TEL}">${DEFAULT_PHONE}</a>
-    </div>
     <div class="location-actions">
      <a class="primary" href="${e(externalUrl)}" target="_blank" rel="noopener noreferrer">Google Haritalar’da aç ↗</a>
      <a class="secondary" href="${e(whatsapp)}" target="_blank" rel="noopener noreferrer">WhatsApp ile ulaşın</a>
