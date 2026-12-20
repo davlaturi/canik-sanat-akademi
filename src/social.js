@@ -433,9 +433,37 @@ export async function renderStoryCanvas(canvas,opts={showGuides:false}){
 
  // 4. Optional Framed Photo Window (non-fullBleed themes)
  const hasFramedPhoto=!!(photoImg&&!isFullBleed);
+ const metas=[
+  [formState.meta1Label,formState.meta1Value],
+  [formState.meta2Label,formState.meta2Value],
+  [formState.meta3Label,formState.meta3Value]
+ ].filter(([,v])=>String(v||'').trim());
+ const ctaText=String(formState.cta||'').trim();
+ const handleText=String(formState.handle||'').trim();
+
+ // First reserve the bottom block (handle -> rule -> CTA pill -> 3-col info card)
+ // so middle content can NEVER overlap the info box or CTA pill.
+ let bottomCursor=bottomLimit;
+ const handleY=handleText?bottomCursor:null;
+ if(handleText)bottomCursor-=42;
+ const ruleY=bottomCursor;
+ bottomCursor-=isPost?32:42;
+
+ const ctaH=isPost?72:82;
+ const ctaY=ctaText?bottomCursor-ctaH:null;
+ if(ctaText)bottomCursor=ctaY-(isPost?28:38);
+
+ const metaBoxH=isPost?118:136;
+ const metaY=metas.length?bottomCursor-metaBoxH:null;
+ if(metas.length)bottomCursor=metaY-(isPost?26:34);
+
+ const contentMaxBottom=bottomCursor;
+
+ // Draw optional framed photo, dynamically sizing height if needed so text always fits
  if(hasFramedPhoto){
-  y+=isPost?34:44;
-  const pw=W-190,ph=isPost?260:400,px=(W-pw)/2;
+  y+=isPost?26:34;
+  const maxPhotoH=Math.max(180,Math.min(isPost?250:380,contentMaxBottom-y-(isPost?290:360)));
+  const pw=W-190,ph=maxPhotoH,px=(W-pw)/2;
   ctx.save();
   ctx.shadowColor='rgba(0,0,0,.38)';
   ctx.shadowBlur=34;
@@ -463,20 +491,79 @@ export async function renderStoryCanvas(canvas,opts={showGuides:false}){
   ctx.lineWidth=2;
   ctx.stroke();
   ctx.restore();
-  y+=ph+(isPost?42:54);
+  y+=ph+(isPost?24:32);
  }else{
-  y+=isFullBleed?(isPost?130:300):(isPost?54:112);
+  y+=isPost?26:34;
  }
 
- // 5. Eyebrow Pill
+ // 5–7. Two-pass auto-fitting layout for Eyebrow + Title + Divider + Subtitle
+ const contentTop=y;
+ const availH=Math.max(160,contentMaxBottom-contentTop);
  const eyebrowText=String(formState.eyebrow||'').trim().toLocaleUpperCase('tr-TR');
+ const rawTitle=String(formState.title||'').trim()||'Canik Sanat Akademi';
+ const rawSub=String(formState.subtitle||'').trim();
+
+ const baseTitleSize=hasFramedPhoto?(isPost?64:76):(isPost?76:92);
+ const baseSubSize=hasFramedPhoto?(isPost?28:32):(isPost?31:35);
+
+ function measureBlock(scale){
+  const pillH=eyebrowText?Math.round(48*Math.max(.84,scale)):0;
+  const pillGap=eyebrowText?Math.round((isPost?34:44)*scale):0;
+  const tSize=Math.round(baseTitleSize*scale);
+  const tLH=tSize*1.08;
+  ctx.font=`500 ${tSize}px CanikDisplay, Georgia, serif`;
+  const tLines=wrapLines(ctx,rawTitle,W-190,6);
+  let tBlockH=0;
+  for(const ln of tLines)tBlockH+=ln===''?tLH*.45:tLH;
+
+  const divGapTop=Math.round((isPost?14:22)*scale);
+  const divGapBot=Math.round((isPost?30:42)*scale);
+
+  const sSize=Math.round(baseSubSize*scale);
+  const sLH=sSize*1.48;
+  ctx.font=`400 ${sSize}px "Segoe UI", Arial, sans-serif`;
+  const sLines=rawSub?wrapLines(ctx,rawSub,W-216,12):[];
+  let sBlockH=0;
+  for(const ln of sLines)sBlockH+=ln===''?sLH*.45:sLH;
+
+  const totalH=pillH+pillGap+tBlockH+divGapTop+divGapBot+sBlockH;
+  return {scale,pillH,pillGap,tSize,tLH,tLines,tBlockH,divGapTop,divGapBot,sSize,sLH,sLines,sBlockH,totalH};
+ }
+
+ let layout=measureBlock(1);
+ for(const sc of [.94,.88,.82,.76,.70,.64,.58]){
+  if(layout.totalH<=availH)break;
+  layout=measureBlock(sc);
+ }
+ // Final safeguard: if text is still taller than availH even at min scale, trim excess subtitle lines with ellipsis
+ if(layout.totalH>availH&&layout.sLines.length){
+  const fixedH=layout.pillH+layout.pillGap+layout.tBlockH+layout.divGapTop+layout.divGapBot;
+  const remH=Math.max(layout.sLH,availH-fixedH);
+  const maxFit=Math.max(1,Math.floor(remH/layout.sLH));
+  if(layout.sLines.length>maxFit){
+   layout.sLines=layout.sLines.slice(0,maxFit);
+   const last=layout.sLines[maxFit-1];
+   layout.sLines[maxFit-1]=last.replace(/[.,;:\s]*$/,'')+'…';
+   layout.sBlockH=maxFit*layout.sLH;
+   layout.totalH=fixedH+layout.sBlockH;
+  }
+ }
+
+ const slack=Math.max(0,availH-layout.totalH);
+ // Editorial full-bleed biases slightly lower when there is room, and rises smoothly as text grows
+ const bias=isFullBleed?.60:.46;
+ let cy=contentTop+slack*bias;
+
+ // Draw Eyebrow Pill
  if(eyebrowText){
-  ctx.font='600 21px "Segoe UI", Arial, sans-serif';
-  const tw=ctx.measureText(eyebrowText).width+eyebrowText.length*4.5;
-  const pillW=Math.min(W-180,Math.max(290,tw+68));
-  const pillH=50;
+  const eFont=Math.round(21*Math.max(.85,layout.scale));
+  ctx.font=`600 ${eFont}px "Segoe UI", Arial, sans-serif`;
+  const track=4.2*Math.max(.85,layout.scale);
+  const tw=ctx.measureText(eyebrowText).width+eyebrowText.length*track;
+  const pillW=Math.min(W-180,Math.max(270,tw+64));
+  const pillH=layout.pillH;
   ctx.save();
-  roundRect(ctx,W/2-pillW/2,y-34,pillW,pillH,25);
+  roundRect(ctx,W/2-pillW/2,cy,pillW,pillH,pillH/2);
   ctx.fillStyle=theme.cardBg;
   ctx.fill();
   ctx.strokeStyle=gold;
@@ -485,118 +572,54 @@ export async function renderStoryCanvas(canvas,opts={showGuides:false}){
   ctx.stroke();
   ctx.restore();
   ctx.fillStyle=theme.eyebrow;
-  drawTrackedText(ctx,eyebrowText,W/2,y-1,4.5);
-  y+=isPost?56:76;
+  drawTrackedText(ctx,eyebrowText,W/2,cy+pillH/2+eFont*.36,track);
+  cy+=pillH+layout.pillGap;
  }
 
- // 6. Hero Serif Headline (auto-scaled so it never clips)
- const rawTitle=String(formState.title||'').trim()||'Canik Sanat Akademi';
- let titleSize=hasFramedPhoto?(isPost?66:78):(isPost?78:96);
- ctx.font=`500 ${titleSize}px CanikDisplay, Georgia, serif`;
- let titleLines=wrapLines(ctx,rawTitle,W-190,4);
- if(titleLines.length>=4){
-  titleSize-=12;
-  ctx.font=`500 ${titleSize}px CanikDisplay, Georgia, serif`;
-  titleLines=wrapLines(ctx,rawTitle,W-190,4);
- }
+ // Draw Hero Serif Headline
+ ctx.font=`500 ${layout.tSize}px CanikDisplay, Georgia, serif`;
  ctx.fillStyle=theme.text;
  ctx.textAlign='center';
- const titleLH=titleSize*1.06;
- for(const ln of titleLines){
-  ctx.fillText(ln,W/2,y);
-  y+=titleLH;
+ cy+=layout.tSize*.82;
+ for(const ln of layout.tLines){
+  if(ln===''){cy+=layout.tLH*.45;continue}
+  ctx.fillText(ln,W/2,cy);
+  cy+=layout.tLH;
  }
 
- // Gold musical divider
- y+=isPost?12:22;
+ // Draw Gold Musical Divider
+ const divY=cy-layout.tLH*.45+layout.divGapTop;
  ctx.save();
  ctx.strokeStyle=gold;
  ctx.globalAlpha=.68;
  ctx.lineWidth=2;
- ctx.beginPath();ctx.moveTo(W/2-110,y);ctx.lineTo(W/2-24,y);ctx.stroke();
- ctx.beginPath();ctx.moveTo(W/2+24,y);ctx.lineTo(W/2+110,y);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(W/2-110,divY);ctx.lineTo(W/2-24,divY);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(W/2+24,divY);ctx.lineTo(W/2+110,divY);ctx.stroke();
  ctx.fillStyle=theme.eyebrow;
- ctx.font='500 26px CanikDisplay, Georgia, serif';
- ctx.fillText('♪',W/2,y+9);
+ ctx.font=`500 ${Math.round(26*Math.max(.82,layout.scale))}px CanikDisplay, Georgia, serif`;
+ ctx.fillText('♪',W/2,divY+9);
  ctx.restore();
- y+=isPost?46:64;
 
- // 7. Subtitle / Announcement Body
- const rawSub=String(formState.subtitle||'').trim();
- if(rawSub){
-  const subSize=hasFramedPhoto?(isPost?28:32):(isPost?31:36);
-  ctx.font=`400 ${subSize}px "Segoe UI", Arial, sans-serif`;
+ // Draw Subtitle / Announcement Body
+ if(layout.sLines.length){
+  let sy=divY+layout.divGapBot+layout.sSize*.35;
+  ctx.font=`400 ${layout.sSize}px "Segoe UI", Arial, sans-serif`;
   ctx.fillStyle=theme.muted;
-  const maxSubLines=hasFramedPhoto?(isPost?3:5):(isPost?4:6);
-  const subLines=wrapLines(ctx,rawSub,W-220,maxSubLines);
-  const subLH=subSize*1.52;
-  for(const ln of subLines){
-   ctx.fillText(ln,W/2,y);
-   y+=subLH;
+  ctx.textAlign='center';
+  for(const ln of layout.sLines){
+   if(ln===''){sy+=layout.sLH*.45;continue}
+   ctx.fillText(ln,W/2,sy);
+   sy+=layout.sLH;
   }
  }
 
- // 8. Bottom Anchored Info Strip + CTA + Handle (pinned gracefully above safe bottom)
- const metas=[
-  [formState.meta1Label,formState.meta1Value],
-  [formState.meta2Label,formState.meta2Value],
-  [formState.meta3Label,formState.meta3Value]
- ].filter(([,v])=>String(v||'').trim());
-
- const ctaText=String(formState.cta||'').trim();
- const handleText=String(formState.handle||'').trim();
-
- let bottomY=bottomLimit;
-
- // Bottom Handle Line
- if(handleText){
-  ctx.fillStyle=theme.eyebrow;
-  ctx.font='600 24px "Segoe UI", Arial, sans-serif';
-  drawTrackedText(ctx,handleText,W/2,bottomY,2.5);
-  bottomY-=44;
- }
-
- // Subtle bottom line
- ctx.save();
- ctx.strokeStyle=gold;
- ctx.globalAlpha=.30;
- ctx.lineWidth=1.2;
- ctx.beginPath();ctx.moveTo(140,bottomY);ctx.lineTo(W-140,bottomY);ctx.stroke();
- ctx.restore();
- bottomY-=isPost?42:54;
-
- // CTA Metallic Pill
- if(ctaText){
-  const pillH=isPost?74:84;
-  const pillW=Math.min(W-180,Math.max(540,ctaText.length*20+120));
-  const px=W/2-pillW/2,py=bottomY-pillH;
-  ctx.save();
-  ctx.shadowColor='rgba(0,0,0,.32)';
-  ctx.shadowBlur=26;
-  ctx.shadowOffsetY=10;
-  roundRect(ctx,px,py,pillW,pillH,pillH/2);
-  const ctaG=ctx.createLinearGradient(px,py,px,py+pillH);
-  ctaG.addColorStop(0,theme.ctaBg1);
-  ctaG.addColorStop(1,theme.ctaBg2);
-  ctx.fillStyle=ctaG;
-  ctx.fill();
-  ctx.restore();
-
-  ctx.fillStyle=theme.ctaText;
-  ctx.font=`600 ${isPost?28:31}px "Segoe UI", Arial, sans-serif`;
-  ctx.textAlign='center';
-  ctx.fillText(ctaText,W/2,py+pillH/2+10);
-  bottomY=py-(isPost?34:46);
- }
-
- // 3-Column Info Card
- if(metas.length){
-  const boxH=isPost?124:142;
+ // 8. Draw Reserved Bottom Block (Info Card, CTA Pill, Rule, Handle)
+ if(metas.length&&metaY!==null){
   const boxW=W-176;
   const bx=(W-boxW)/2;
-  const by=Math.max(y+18,bottomY-boxH);
+  const by=metaY;
   ctx.save();
-  roundRect(ctx,bx,by,boxW,boxH,20);
+  roundRect(ctx,bx,by,boxW,metaBoxH,20);
   ctx.fillStyle=theme.cardBg;
   ctx.fill();
   ctx.strokeStyle=theme.cardBorder;
@@ -611,22 +634,56 @@ export async function renderStoryCanvas(canvas,opts={showGuides:false}){
     ctx.save();
     ctx.strokeStyle=theme.cardBorder;
     ctx.lineWidth=1.2;
-    ctx.beginPath();ctx.moveTo(bx+colW*idx,by+26);ctx.lineTo(bx+colW*idx,by+boxH-26);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bx+colW*idx,by+24);ctx.lineTo(bx+colW*idx,by+metaBoxH-24);ctx.stroke();
     ctx.restore();
    }
    ctx.fillStyle=theme.eyebrow;
    ctx.font='600 17px "Segoe UI", Arial, sans-serif';
-   drawTrackedText(ctx,String(lbl||'').toLocaleUpperCase('tr-TR'),cx,by+(isPost?46:52),3.5);
+   drawTrackedText(ctx,String(lbl||'').toLocaleUpperCase('tr-TR'),cx,by+(isPost?44:50),3.5);
    ctx.fillStyle=theme.text;
-   let valFont=isPost?31:35;
+   let valFont=isPost?30:34;
    ctx.font=`600 ${valFont}px CanikDisplay, Georgia, serif`;
    while(valFont>22&&ctx.measureText(val).width>colW-26){
     valFont-=2;
     ctx.font=`600 ${valFont}px CanikDisplay, Georgia, serif`;
    }
    ctx.textAlign='center';
-   ctx.fillText(String(val),cx,by+(isPost?92:104));
+   ctx.fillText(String(val),cx,by+(isPost?88:100));
   });
+ }
+
+ if(ctaText&&ctaY!==null){
+  const pillW=Math.min(W-180,Math.max(540,ctaText.length*20+120));
+  const px=W/2-pillW/2;
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,.32)';
+  ctx.shadowBlur=26;
+  ctx.shadowOffsetY=10;
+  roundRect(ctx,px,ctaY,pillW,ctaH,ctaH/2);
+  const ctaG=ctx.createLinearGradient(px,ctaY,px,ctaY+ctaH);
+  ctaG.addColorStop(0,theme.ctaBg1);
+  ctaG.addColorStop(1,theme.ctaBg2);
+  ctx.fillStyle=ctaG;
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle=theme.ctaText;
+  ctx.font=`600 ${isPost?28:31}px "Segoe UI", Arial, sans-serif`;
+  ctx.textAlign='center';
+  ctx.fillText(ctaText,W/2,ctaY+ctaH/2+10);
+ }
+
+ ctx.save();
+ ctx.strokeStyle=gold;
+ ctx.globalAlpha=.30;
+ ctx.lineWidth=1.2;
+ ctx.beginPath();ctx.moveTo(140,ruleY);ctx.lineTo(W-140,ruleY);ctx.stroke();
+ ctx.restore();
+
+ if(handleText&&handleY!==null){
+  ctx.fillStyle=theme.eyebrow;
+  ctx.font='600 24px "Segoe UI", Arial, sans-serif';
+  drawTrackedText(ctx,handleText,W/2,handleY,2.5);
  }
 
  // Optional Instagram Safe Zone Guide Overlay (preview only, NEVER exported)
