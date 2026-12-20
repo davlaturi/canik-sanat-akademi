@@ -2,7 +2,7 @@ import {api,e,input,formData,message} from './ui.js';
 import {quickDemoLogin, resetDemoDb} from './demo-store.js';
 import {publicSections,programInfo,trial} from './showcase.js';
 import {showPanel} from './panel.js';
-const homeRoutes=['genel','branslar','resim','egitim','egitmenler','iletisim'];
+const homeRoutes=['genel','branslar','resim','egitim','egitmenler','duyurular','iletisim'];
 let epoch=0,publicData=null,onHome=false;
 window.$=id=>document.getElementById(id);
 function login(setup){
