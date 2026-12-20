@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'canik-akademi-pages-demo-v4';
+const STORAGE_KEY = 'canik-akademi-pages-demo-v5';
 const SESSION_KEY = 'canik-akademi-pages-user-v1';
 
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Math.random().toString(36).slice(2) + Date.now().toString(36));
@@ -27,52 +27,50 @@ function buildInitialState() {
     {id: 'r-1', name: 'Piyano Salonu', capacity: 2},
     {id: 'r-2', name: 'Yaylılar Atölyesi', capacity: 4},
     {id: 'r-3', name: 'Akustik Stüdyo', capacity: 5},
-    {id: 'r-4', name: 'Ritim & Nefesliler Odası', capacity: 3}
+    {id: 'r-4', name: 'Ritim & Nefesliler Odası', capacity: 3},
+    {id: 'r-5', name: 'Resim Atölyesi', capacity: 8}
   ];
   const rByName = Object.fromEntries(rooms.map(r => [r.name, r.id]));
 
   const accounts = [
-    {id: 'u-admin', login: 'yonetici', name: 'Onur (Yönetici)', role: 'admin', pass: 'Canik2026!Akademi'},
-    {id: 'u-elif',  login: 'elif',     name: 'Elif Demir',      role: 'teacher', pass: 'Canik2026!Akademi'},
-    {id: 'u-kerem', login: 'kerem',    name: 'Kerem Aydın',     role: 'teacher', pass: 'Canik2026!Akademi'},
-    {id: 'u-murat', login: 'murat',    name: 'Murat Öztürk',    role: 'teacher', pass: 'Canik2026!Akademi'},
-    {id: 'u-seda',  login: 'seda',     name: 'Seda Karaca',     role: 'teacher', pass: 'Canik2026!Akademi'},
-    {id: 'u-veli',  login: 'veli',     name: 'Ahmet Kaya (Veli)', role: 'family', pass: 'Canik2026!Akademi'}
+    {id: 'u-admin',  login: 'yonetici', name: 'Onur (Yönetici)',      role: 'admin',   pass: 'Canik2026!Akademi'},
+    {id: 'u-suna',   login: 'suna',     name: 'Suna Alan',            role: 'teacher', pass: 'Canik2026!Akademi'},
+    {id: 'u-ozgur',  login: 'ozgur',    name: 'Özgür Feryat Şenocak', role: 'teacher', pass: 'Canik2026!Akademi'},
+    {id: 'u-kubra',  login: 'kubra',    name: 'Kübra Koçyiğit',       role: 'teacher', pass: 'Canik2026!Akademi'},
+    {id: 'u-mehmet', login: 'mehmet',   name: 'Mehmet Ali Erdoğan',   role: 'teacher', pass: 'Canik2026!Akademi'},
+    {id: 'u-tuba',   login: 'tuba',     name: 'Tuba Eroğlu',          role: 'teacher', pass: 'Canik2026!Akademi'},
+    {id: 'u-veli',   login: 'veli',     name: 'Ahmet Kaya (Veli)',    role: 'family',  pass: 'Canik2026!Akademi'}
   ];
 
   const teachers = [
-    {id: 't-suna',   profile_id: null,      name: 'Suna Alan',            bio: 'Görsel Sanatlar',  media: '', published: true,  program_ids: [pByName['Resim']]},
-    {id: 't-ozgur',  profile_id: null,      name: 'Özgür Feryat Şenocak', bio: 'Müzik Öğretmeni',  media: '', published: true,  program_ids: []},
-    {id: 't-kubra',  profile_id: null,      name: 'Kübra Koçyiğit',       bio: 'Müzik Öğretmeni',  media: '', published: true,  program_ids: []},
-    {id: 't-mehmet', profile_id: null,      name: 'Mehmet Ali Erdoğan',   bio: 'Müzik Öğretmeni',  media: '', published: true,  program_ids: []},
-    {id: 't-tuba',   profile_id: null,      name: 'Tuba Eroğlu',          bio: 'Görsel Sanatlar',  media: '', published: true,  program_ids: [pByName['Resim']]},
-    {id: 't-elif',   profile_id: 'u-elif',  name: 'Elif Demir',           bio: 'Piyano ve Şan',    media: '', published: false, program_ids: [pByName['Piyano'], pByName['Şan']]},
-    {id: 't-kerem',  profile_id: 'u-kerem', name: 'Kerem Aydın',          bio: 'Keman ve Çello',   media: '', published: false, program_ids: [pByName['Keman'], pByName['Çello']]},
-    {id: 't-murat',  profile_id: 'u-murat', name: 'Murat Öztürk',         bio: 'Gitar ve Bağlama', media: '', published: false, program_ids: [pByName['Gitar'], pByName['Bağlama']]},
-    {id: 't-seda',   profile_id: 'u-seda',  name: 'Seda Karaca',          bio: 'Flüt ve Davul',    media: '', published: false, program_ids: [pByName['Flüt'], pByName['Davul']]}
+    {id: 't-suna',   profile_id: 'u-suna',   name: 'Suna Alan',            bio: 'Görsel Sanatlar', media: '', published: true, program_ids: [pByName['Resim']]},
+    {id: 't-ozgur',  profile_id: 'u-ozgur',  name: 'Özgür Feryat Şenocak', bio: 'Müzik Öğretmeni', media: '', published: true, program_ids: [pByName['Piyano'], pByName['Gitar'], pByName['Şan'], pByName['Davul']]},
+    {id: 't-kubra',  profile_id: 'u-kubra',  name: 'Kübra Koçyiğit',       bio: 'Müzik Öğretmeni', media: '', published: true, program_ids: [pByName['Keman'], pByName['Çello'], pByName['Flüt'], pByName['Piyano']]},
+    {id: 't-mehmet', profile_id: 'u-mehmet', name: 'Mehmet Ali Erdoğan',   bio: 'Müzik Öğretmeni', media: '', published: true, program_ids: [pByName['Bağlama'], pByName['Ney'], pByName['Kanun'], pByName['Ud']]},
+    {id: 't-tuba',   profile_id: 'u-tuba',   name: 'Tuba Eroğlu',          bio: 'Görsel Sanatlar', media: '', published: true, program_ids: [pByName['Resim']]}
   ];
 
   const rawStudents = [
-    ['s-1',  'Zeynep Kaya',    'Piyano',  'İleri',     'Ahmet Kaya',      '05324101101', true,  true,  't-elif'],
-    ['s-2',  'Çağla Kaya',     'Keman',   'Başlangıç', 'Ahmet Kaya',      '05324101101', true,  true,  't-kerem'],
-    ['s-3',  'Emir Yılmaz',    'Gitar',   'Orta',      'Selin Yılmaz',    '05334101102', true,  true,  't-murat'],
-    ['s-4',  'Defne Arslan',   'Piyano',  'Orta',      'Burak Arslan',    '05354101103', true,  true,  't-elif'],
-    ['s-5',  'Kaan Çelik',     'Davul',   'Orta',      'Gökhan Çelik',    '05364101104', false, true,  't-seda'],
-    ['s-6',  'Ece Şahin',      'Şan',     'İleri',     'Derya Şahin',     '05374101105', true,  true,  't-elif'],
-    ['s-7',  'Mert Koç',       'Bağlama', 'Orta',      'Hasan Koç',       '05384101106', true,  true,  't-murat'],
-    ['s-8',  'Ada Yıldız',     'Keman',   'İleri',     'Pınar Yıldız',    '05394101107', true,  true,  't-kerem'],
-    ['s-9',  'Kerem Aydınalp', 'Piyano',  'Başlangıç', 'Tuğba Aydınalp',  '05414101108', false, true,  't-elif'],
-    ['s-10', 'Nehir Özkan',    'Flüt',    'Orta',      'Serkan Özkan',    '05424101109', true,  true,  't-seda'],
-    ['s-11', 'Arda Demirci',   'Gitar',   'Başlangıç', 'Özlem Demirci',   '05434101110', true,  true,  't-murat'],
-    ['s-12', 'İpek Acar',      'Çello',   'Orta',      'Cem Acar',        '05444101111', true,  true,  't-kerem'],
-    ['s-13', 'Poyraz Kılıç',   'Davul',   'Başlangıç', 'Sinan Kılıç',     '05454101112', true,  true,  't-seda'],
-    ['s-14', 'Duru Polat',     'Piyano',  'Orta',      'Ayşe Polat',      '05464101113', true,  true,  't-elif'],
-    ['s-15', 'Çınar Erdoğan',  'Bağlama', 'İleri',     'Mustafa Erdoğan', '05054101114', true,  true,  't-murat'],
-    ['s-16', 'Selin Aksoy',    'Şan',     'Orta',      'Berna Aksoy',     '05064101115', false, true,  't-elif'],
-    ['s-17', 'Tuna Güneş',     'Keman',   'Orta',      'Hakan Güneş',     '05074101116', true,  true,  't-kerem'],
-    ['s-18', 'Mina Korkmaz',   'Flüt',    'Başlangıç', 'Esra Korkmaz',    '05304101117', true,  true,  't-seda'],
-    ['s-19', 'Bora Yavuz',     'Gitar',   'İleri',     'Kemal Yavuz',     '05314101118', true,  false, 't-murat'],
-    ['s-20', 'Asya Tekin',     'Çello',   'Başlangıç', 'Nihan Tekin',     '05344101119', false, false, 't-kerem']
+    ['s-1',  'Zeynep Kaya',    'Piyano',  'İleri',     'Ahmet Kaya',      '05324101101', true,  true,  't-ozgur'],
+    ['s-2',  'Çağla Kaya',     'Keman',   'Başlangıç', 'Ahmet Kaya',      '05324101101', true,  true,  't-kubra'],
+    ['s-3',  'Emir Yılmaz',    'Gitar',   'Orta',      'Selin Yılmaz',    '05334101102', true,  true,  't-ozgur'],
+    ['s-4',  'Defne Arslan',   'Resim',   'Orta',      'Burak Arslan',    '05354101103', true,  true,  't-suna'],
+    ['s-5',  'Kaan Çelik',     'Davul',   'Orta',      'Gökhan Çelik',    '05364101104', false, true,  't-ozgur'],
+    ['s-6',  'Ece Şahin',      'Şan',     'İleri',     'Derya Şahin',     '05374101105', true,  true,  't-ozgur'],
+    ['s-7',  'Mert Koç',       'Bağlama', 'Orta',      'Hasan Koç',       '05384101106', true,  true,  't-mehmet'],
+    ['s-8',  'Ada Yıldız',     'Keman',   'İleri',     'Pınar Yıldız',    '05394101107', true,  true,  't-kubra'],
+    ['s-9',  'Kerem Aydınalp', 'Resim',   'Başlangıç', 'Tuğba Aydınalp',  '05414101108', false, true,  't-tuba'],
+    ['s-10', 'Nehir Özkan',    'Flüt',    'Orta',      'Serkan Özkan',    '05424101109', true,  true,  't-kubra'],
+    ['s-11', 'Arda Demirci',   'Ud',      'Başlangıç', 'Özlem Demirci',   '05434101110', true,  true,  't-mehmet'],
+    ['s-12', 'İpek Acar',      'Çello',   'Orta',      'Cem Acar',        '05444101111', true,  true,  't-kubra'],
+    ['s-13', 'Poyraz Kılıç',   'Ney',     'Başlangıç', 'Sinan Kılıç',     '05454101112', true,  true,  't-mehmet'],
+    ['s-14', 'Duru Polat',     'Resim',   'Orta',      'Ayşe Polat',      '05464101113', true,  true,  't-suna'],
+    ['s-15', 'Çınar Erdoğan',  'Kanun',   'İleri',     'Mustafa Erdoğan', '05054101114', true,  true,  't-mehmet'],
+    ['s-16', 'Selin Aksoy',    'Şan',     'Orta',      'Berna Aksoy',     '05064101115', false, true,  't-ozgur'],
+    ['s-17', 'Tuna Güneş',     'Keman',   'Orta',      'Hakan Güneş',     '05074101116', true,  true,  't-kubra'],
+    ['s-18', 'Mina Korkmaz',   'Resim',   'Başlangıç', 'Esra Korkmaz',    '05304101117', true,  true,  't-tuba'],
+    ['s-19', 'Bora Yavuz',     'Gitar',   'İleri',     'Kemal Yavuz',     '05314101118', true,  false, 't-ozgur'],
+    ['s-20', 'Asya Tekin',     'Çello',   'Başlangıç', 'Nihan Tekin',     '05344101119', false, false, 't-kubra']
   ];
   const students = rawStudents.map(([id, name, pName, level, guardian_name, phone, photo_consent, active], i) => ({
     id, name, program: pByName[pName], level, guardian_name, phone, email: i === 0 || i === 1 ? 'ahmet.kaya@ornek.com' : '', photo_consent, active
@@ -90,44 +88,44 @@ function buildInitialState() {
     sIds.forEach((sid, idx) => participants.push({session: id, student: sid, cancelled_at: null, attendance: atts[idx] || null}));
   };
 
-  addSess('ss-1',  't-elif',  'Piyano Salonu',            'Piyano',  ['s-1'],         -4, '15:00', 45, 1, 'Chopin Vals nüans çalışması', ['Katıldı']);
-  addSess('ss-2',  't-kerem', 'Yaylılar Atölyesi',        'Keman',   ['s-8'],         -4, '16:30', 45, 1, 'Vivaldi La Minör Konçerto 1. Bölüm', ['Katıldı']);
-  addSess('ss-3',  't-murat', 'Akustik Stüdyo',           'Gitar',   ['s-3', 's-11'], -3, '17:00', 50, 3, 'Akor geçişleri ve arpej grup dersi', ['Katıldı', 'Katıldı']);
-  addSess('ss-4',  't-seda',  'Ritim & Nefesliler Odası', 'Davul',   ['s-5'],         -2, '16:00', 45, 1, 'Senkop ve hi-hat koordinasyonu', ['Katılmadı']);
-  addSess('ss-5',  't-elif',  'Piyano Salonu',            'Şan',     ['s-6'],         -2, '17:30', 45, 1, 'Diyafram ve rezonans egzersizleri', ['İzinli']);
-  addSess('ss-6',  't-kerem', 'Yaylılar Atölyesi',        'Çello',   ['s-12'],        -1, '15:30', 45, 1, 'Pozisyon geçiş etütleri');
-  addSess('ss-7',  't-murat', 'Akustik Stüdyo',           'Bağlama', ['s-7', 's-15'], -1, '18:00', 50, 3, 'Tezene tavırları ve Uzun İnce Bir Yoldayım');
+  addSess('ss-1',  't-ozgur',  'Piyano Salonu',            'Piyano',  ['s-1'],         -4, '15:00', 60, 1, 'Chopin Vals nüans çalışması', ['Katıldı']);
+  addSess('ss-2',  't-kubra',  'Yaylılar Atölyesi',        'Keman',   ['s-8'],         -4, '16:30', 60, 1, 'Vivaldi La Minör Konçerto 1. Bölüm', ['Katıldı']);
+  addSess('ss-3',  't-ozgur',  'Akustik Stüdyo',           'Gitar',   ['s-3'],         -3, '17:00', 60, 3, 'Akor geçişleri ve arpej çalışması', ['Katıldı']);
+  addSess('ss-4',  't-ozgur',  'Ritim & Nefesliler Odası', 'Davul',   ['s-5'],         -2, '16:00', 60, 1, 'Senkop ve hi-hat koordinasyonu', ['Katılmadı']);
+  addSess('ss-5',  't-ozgur',  'Piyano Salonu',            'Şan',     ['s-6'],         -2, '17:30', 60, 1, 'Diyafram ve rezonans egzersizleri', ['İzinli']);
+  addSess('ss-6',  't-kubra',  'Yaylılar Atölyesi',        'Çello',   ['s-12'],        -1, '15:30', 60, 1, 'Pozisyon geçiş etütleri');
+  addSess('ss-7',  't-mehmet', 'Akustik Stüdyo',           'Bağlama', ['s-7'],         -1, '18:00', 60, 3, 'Tezene tavırları ve repertuvar');
 
-  addSess('ss-8',  't-elif',  'Piyano Salonu',            'Piyano',  ['s-4'],          0, '10:30', 45, 1, 'Bach Menüet Sol Majör', ['Katıldı']);
-  addSess('ss-9',  't-kerem', 'Yaylılar Atölyesi',        'Keman',   ['s-2'],          0, '11:30', 45, 1, 'Açık tel ve yay tutuşu', ['Katıldı']);
-  addSess('ss-10', 't-seda',  'Ritim & Nefesliler Odası', 'Flüt',    ['s-10'],         0, '13:30', 45, 1, 'Nefes kontrolü ve legato etüdü');
-  addSess('ss-11', 't-elif',  'Piyano Salonu',            'Piyano',  ['s-1'],          0, '15:00', 45, 1, 'Kış dinletisi genel provası');
-  addSess('ss-12', 't-murat', 'Akustik Stüdyo',           'Gitar',   ['s-3', 's-11'],  0, '16:30', 50, 3, 'İki gitar düet repertuvarı');
-  addSess('ss-13', 't-kerem', 'Yaylılar Atölyesi',        'Keman',   ['s-17'],         0, '17:30', 45, 1, 'Üçüncü pozisyon geçişleri');
+  addSess('ss-8',  't-suna',   'Resim Atölyesi',           'Resim',   ['s-4', 's-14'],  0, '10:30', 60, 6, 'Karakalem desen ve ışık-gölge', ['Katıldı', 'Katıldı']);
+  addSess('ss-9',  't-kubra',  'Yaylılar Atölyesi',        'Keman',   ['s-2'],          0, '11:30', 60, 1, 'Açık tel ve yay tutuşu', ['Katıldı']);
+  addSess('ss-10', 't-kubra',  'Ritim & Nefesliler Odası', 'Flüt',    ['s-10'],         0, '13:30', 60, 1, 'Nefes kontrolü ve legato etüdü');
+  addSess('ss-11', 't-ozgur',  'Piyano Salonu',            'Piyano',  ['s-1'],          0, '15:00', 60, 1, 'Kış dinletisi genel provası');
+  addSess('ss-12', 't-mehmet', 'Akustik Stüdyo',           'Ud',      ['s-11'],         0, '16:30', 60, 1, 'Mızrap hâkimiyeti ve makam çalışması');
+  addSess('ss-13', 't-tuba',   'Resim Atölyesi',           'Resim',   ['s-9', 's-18'],  0, '17:30', 60, 6, 'Suluboya ve renk geçişleri atölyesi');
 
-  addSess('ss-14', 't-seda',  'Ritim & Nefesliler Odası', 'Davul',   ['s-13'],         1, '13:00', 45, 1, 'Temel baget ve paradiddle');
-  addSess('ss-15', 't-elif',  'Piyano Salonu',            'Piyano',  ['s-9'],          1, '14:30', 45, 1, 'Nota okuma ve beş parmak egzersizi');
-  addSess('ss-16', 't-elif',  'Piyano Salonu',            'Piyano',  ['s-14'],         2, '16:00', 45, 1, 'Burgmüller Arabesque Op. 100');
-  addSess('ss-17', 't-kerem', 'Yaylılar Atölyesi',        'Keman',   ['s-8'],          2, '17:00', 45, 1, 'Dinleti eseri hız ve yay dengesi');
-  addSess('ss-18', 't-murat', 'Akustik Stüdyo',           'Bağlama', ['s-7', 's-15'],  3, '17:30', 50, 3, 'Neşet Ertaş repertuvar çalışması');
-  addSess('ss-19', 't-elif',  'Piyano Salonu',            'Şan',     ['s-16'],         4, '16:30', 45, 1, 'Artikülasyon ve eser yorumu');
-  addSess('ss-20', 't-seda',  'Ritim & Nefesliler Odası', 'Flüt',    ['s-18'],         5, '15:30', 45, 1, 'İlk ses üretimi ve duruş');
+  addSess('ss-14', 't-mehmet', 'Ritim & Nefesliler Odası', 'Ney',     ['s-13'],         1, '13:00', 60, 1, 'Üfleme tekniği ve perde çalışması');
+  addSess('ss-15', 't-mehmet', 'Akustik Stüdyo',           'Kanun',   ['s-15'],         1, '14:30', 60, 1, 'Mandal kullanımı ve saz eseri');
+  addSess('ss-16', 't-suna',   'Resim Atölyesi',           'Resim',   ['s-4', 's-14'],  2, '16:00', 60, 6, 'Akrilik kompozisyon çalışması');
+  addSess('ss-17', 't-kubra',  'Yaylılar Atölyesi',        'Keman',   ['s-8'],          2, '17:00', 60, 1, 'Dinleti eseri hız ve yay dengesi');
+  addSess('ss-18', 't-mehmet', 'Akustik Stüdyo',           'Bağlama', ['s-7'],          3, '17:30', 60, 3, 'Türkü repertuvar çalışması');
+  addSess('ss-19', 't-ozgur',  'Piyano Salonu',            'Şan',     ['s-16'],         4, '16:30', 60, 1, 'Artikülasyon ve eser yorumu');
+  addSess('ss-20', 't-tuba',   'Resim Atölyesi',           'Resim',   ['s-9', 's-18'],  5, '15:30', 60, 6, 'Perspektif ve temel çizim');
 
   const credits = [{id: 'cr-1', source: 'ss-4', student: 's-5', program: pByName['Davul'], used_session: null, policy_hours: 24}];
 
   const progress = [
-    {id: 'pr-1', student: 's-1', author: 't-elif', kind: 'Ödev', title: 'Hanon Etüt No. 1–5', note: 'Metronomla her gün 15 dk temiz artikülasyon.', due: addDays(today, 5), bpm: 88, stage: '', done: false, visible: true, created: new Date().toISOString()},
-    {id: 'pr-2', student: 's-1', author: 't-elif', kind: 'Ödev', title: 'Sol Minör Melodik Gam (4 Oktav)', note: 'Geçiş parmaklarına dikkat edilerek tamamlandı.', due: addDays(today, -2), bpm: 96, stage: '', done: true, visible: true, created: new Date().toISOString()},
-    {id: 'pr-3', student: 's-1', author: 't-elif', kind: 'Repertuvar', title: 'Chopin — Vals La Minör (B. 150)', note: 'Kış dinletisi ana eseri, pedal geçişleri çok temiz.', due: null, bpm: 112, stage: 'Sahneye Hazır', done: false, visible: true, created: new Date().toISOString()},
-    {id: 'pr-4', student: 's-1', author: 't-elif', kind: 'Repertuvar', title: 'Bach — İki Sesli Envansiyon No. 8 Fa Majör', note: 'İki el bağımsızlığı oturdu.', due: null, bpm: 104, stage: 'Tamamlandı', done: true, visible: true, created: new Date().toISOString()},
-    {id: 'pr-5', student: 's-1', author: 't-elif', kind: 'Repertuvar', title: 'Debussy — Clair de Lune', note: 'İlk sayfa deşifre aşamasında.', due: null, bpm: 54, stage: 'Çalışılıyor', done: false, visible: true, created: new Date().toISOString()},
-    {id: 'pr-6', student: 's-1', author: 't-elif', kind: 'Ders özeti', title: 'Dinleti Öncesi Müzikal İfade Çalışması', note: 'Cümle sonlarındaki nefesler ve sol el eşlik dengesi çok daha olgunlaştı.', due: null, bpm: null, stage: '', done: false, visible: true, created: new Date().toISOString()},
-    {id: 'pr-7', student: 's-1', author: 't-elif', kind: 'Özel not', title: 'Konservatuvar hazırlık potansiyeli', note: 'Önümüzdeki yıl yarı zamanlı konservatuvar sınav repertuvarına geçilebilir.', due: null, bpm: null, stage: '', done: false, visible: false, created: new Date().toISOString()},
-    {id: 'pr-8', student: 's-8', author: 't-kerem', kind: 'Ödev', title: 'Kreutzer Etüt No. 2', note: 'Yay ortasında detaşe kontrolü.', due: addDays(today, 4), bpm: 84, stage: '', done: false, visible: true, created: new Date().toISOString()},
-    {id: 'pr-9', student: 's-8', author: 't-kerem', kind: 'Repertuvar', title: 'Vivaldi — La Minör Keman Konçertosu 1. Bölüm', note: 'Piyano eşlikli prova haftaya yapılacak.', due: null, bpm: 98, stage: 'Prova', done: false, visible: true, created: new Date().toISOString()},
-    {id: 'pr-10', student: 's-3', author: 't-murat', kind: 'Repertuvar', title: 'Romance Anónimo', note: 'Bölüm B bare geçişleri çalışılıyor.', due: null, bpm: 72, stage: 'Prova', done: false, visible: true, created: new Date().toISOString()},
-    {id: 'pr-11', student: 's-15', author: 't-murat', kind: 'Repertuvar', title: 'Çiçekdağı (Bozlak & Oyun Havası)', note: 'Şelpe ve tezene geçişleri sahneye hazır.', due: null, bpm: 116, stage: 'Sahneye Hazır', done: false, visible: true, created: new Date().toISOString()},
-    {id: 'pr-12', student: 's-6', author: 't-elif', kind: 'Repertuvar', title: 'Caro Mio Ben — Giordani', note: 'Nefes desteği ve İtalyanca diksiyon çok başarılı.', due: null, bpm: 66, stage: 'Sahneye Hazır', done: false, visible: true, created: new Date().toISOString()}
+    {id: 'pr-1', student: 's-1', author: 't-ozgur', kind: 'Ödev', title: 'Hanon Etüt No. 1–5', note: 'Metronomla her gün 15 dk temiz artikülasyon.', due: addDays(today, 5), bpm: 88, stage: '', done: false, visible: true, created: new Date().toISOString()},
+    {id: 'pr-2', student: 's-1', author: 't-ozgur', kind: 'Ödev', title: 'Sol Minör Melodik Gam (4 Oktav)', note: 'Geçiş parmaklarına dikkat edilerek tamamlandı.', due: addDays(today, -2), bpm: 96, stage: '', done: true, visible: true, created: new Date().toISOString()},
+    {id: 'pr-3', student: 's-1', author: 't-ozgur', kind: 'Repertuvar', title: 'Chopin — Vals La Minör (B. 150)', note: 'Kış dinletisi ana eseri, pedal geçişleri çok temiz.', due: null, bpm: 112, stage: 'Sahneye Hazır', done: false, visible: true, created: new Date().toISOString()},
+    {id: 'pr-4', student: 's-1', author: 't-ozgur', kind: 'Repertuvar', title: 'Bach — İki Sesli Envansiyon No. 8 Fa Majör', note: 'İki el bağımsızlığı oturdu.', due: null, bpm: 104, stage: 'Tamamlandı', done: true, visible: true, created: new Date().toISOString()},
+    {id: 'pr-5', student: 's-1', author: 't-ozgur', kind: 'Repertuvar', title: 'Debussy — Clair de Lune', note: 'İlk sayfa deşifre aşamasında.', due: null, bpm: 54, stage: 'Çalışılıyor', done: false, visible: true, created: new Date().toISOString()},
+    {id: 'pr-6', student: 's-1', author: 't-ozgur', kind: 'Ders özeti', title: 'Dinleti Öncesi Müzikal İfade Çalışması', note: 'Cümle sonlarındaki nefesler ve sol el eşlik dengesi çok daha olgunlaştı.', due: null, bpm: null, stage: '', done: false, visible: true, created: new Date().toISOString()},
+    {id: 'pr-7', student: 's-1', author: 't-ozgur', kind: 'Özel not', title: 'Konservatuvar hazırlık potansiyeli', note: 'Önümüzdeki yıl yarı zamanlı konservatuvar sınav repertuvarına geçilebilir.', due: null, bpm: null, stage: '', done: false, visible: false, created: new Date().toISOString()},
+    {id: 'pr-8', student: 's-8', author: 't-kubra', kind: 'Ödev', title: 'Kreutzer Etüt No. 2', note: 'Yay ortasında detaşe kontrolü.', due: addDays(today, 4), bpm: 84, stage: '', done: false, visible: true, created: new Date().toISOString()},
+    {id: 'pr-9', student: 's-8', author: 't-kubra', kind: 'Repertuvar', title: 'Vivaldi — La Minör Keman Konçertosu 1. Bölüm', note: 'Piyano eşlikli prova haftaya yapılacak.', due: null, bpm: 98, stage: 'Prova', done: false, visible: true, created: new Date().toISOString()},
+    {id: 'pr-10', student: 's-3', author: 't-ozgur', kind: 'Repertuvar', title: 'Romance Anónimo', note: 'Bölüm B bare geçişleri çalışılıyor.', due: null, bpm: 72, stage: 'Prova', done: false, visible: true, created: new Date().toISOString()},
+    {id: 'pr-11', student: 's-15', author: 't-mehmet', kind: 'Repertuvar', title: 'Hicaz Saz Semaisi', note: 'Mandal ve mızrap geçişleri sahneye hazır.', due: null, bpm: 108, stage: 'Sahneye Hazır', done: false, visible: true, created: new Date().toISOString()},
+    {id: 'pr-12', student: 's-6', author: 't-ozgur', kind: 'Repertuvar', title: 'Caro Mio Ben — Giordani', note: 'Nefes desteği ve diksiyon çok başarılı.', due: null, bpm: 66, stage: 'Sahneye Hazır', done: false, visible: true, created: new Date().toISOString()}
   ];
 
   const plans = [

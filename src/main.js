@@ -9,9 +9,12 @@ function login(setup){
  $('tabs').innerHTML='';
  $('page').innerHTML='<section class="access-screen"><div class="access-card"><img class="access-seal" src="logo-crest.webp" alt="Canik Sanat Akademi arması" width="112" height="112" decoding="async"><span class="section-eyebrow">Öğrenci · Veli · Eğitmen Portalı</span><h1>Akademi Defteri</h1><p>20 örnek öğrencili canlı önizleme için rol seçin veya kullanıcı adıyla giriş yapın.</p>'
   +'<div class="demo-quick"><small>Tek Tıkla Hızlı İnceleme</small><div class="demo-quick-btns">'
-  +'<button type="button" class="primary" data-quick-login="yonetici"><span>Yönetici Olarak İncele</span><span>20 öğrenci · Tam yetki →</span></button>'
-  +'<button type="button" class="secondary" data-quick-login="elif"><span>Eğitmen · Elif Demir</span><span>Piyano &amp; Şan →</span></button>'
-  +'<button type="button" class="secondary" data-quick-login="veli"><span>Veli · Ahmet Kaya</span><span>2 kardeş öğrenci →</span></button>'
+  +'<button type="button" class="primary" data-quick-login="yonetici"><span>Yönetici Olarak Gir</span><span>Tam yetki →</span></button>'
+  +'<button type="button" class="secondary" data-quick-login="suna"><span>Suna Alan</span><span>Görsel Sanatlar →</span></button>'
+  +'<button type="button" class="secondary" data-quick-login="ozgur"><span>Özgür Feryat Şenocak</span><span>Müzik Öğretmeni →</span></button>'
+  +'<button type="button" class="secondary" data-quick-login="kubra"><span>Kübra Koçyiğit</span><span>Müzik Öğretmeni →</span></button>'
+  +'<button type="button" class="secondary" data-quick-login="mehmet"><span>Mehmet Ali Erdoğan</span><span>Müzik Öğretmeni →</span></button>'
+  +'<button type="button" class="secondary" data-quick-login="tuba"><span>Tuba Eroğlu</span><span>Görsel Sanatlar →</span></button>'
   +'</div></div>'
   +'<form id="access">'+input('login','Kullanıcı adı','text','yonetici','required autocomplete="username"')+input('password','Parola','password','Canik2026!Akademi','required autocomplete="current-password"')+'<p role="alert" id="access-error"></p><button class="primary access-submit">Giriş yap</button></form><a class="access-back" href="#genel">← Vitrine dön</a><span class="demo-reset" data-reset-demo>Örnek veriyi sıfırla</span></div></section>';
  $('access').onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b=f.querySelector('button[type=submit]');b.disabled=true;try{await api('login',formData(f));await render()}catch(err){$('access-error').textContent=err.message}finally{b.disabled=false}}
