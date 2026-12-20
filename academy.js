@@ -17,7 +17,7 @@ function academyHome(){
     <video class="recital-film" poster="piyano-kapak.webp" muted playsinline loop preload="none" aria-hidden="true"></video>
     <div class="stage-inner"><div class="place"><span class="place-rule" aria-hidden="true"></span><span>Canik, Samsun · Kuruluş 2026</span></div>
     <h1 id="academy-title">Canik Sanat<br>Akademi</h1>
-    <p>Enstrüman, şan ve resim eğitimi. İlk notadan ve çizgiden sahneye,<br class="wide-only"> kendi temponuzda, özenle ilerleyin.</p>
+    <p>Enstrüman, şan ve resim eğitimi.<br>İlk notadan ve çizgiden sahneye, kendi temponuzda ilerleyin.</p>
     <div class="stage-actions"><a href="#branslar" class="brass-button">Müzik kurslarını keşfet <span aria-hidden="true">→</span></a><a href="#resim" class="light-link">Resim kursları</a><a href="#iletisim" class="light-link">İletişim ve konum</a></div></div>
     <div class="recital-controls" role="group" aria-label="Kapak oynatımı">
       <span class="recital-caption" aria-hidden="true">Vivaldi · Dört Mevsim</span>
