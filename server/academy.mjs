@@ -105,7 +105,7 @@ export async function command(db,u,op,v){
  }
  case 'link':{const p=await one(db,"select id from profiles where id=$1 and role='family'",[v.profile]);demand(p,'Veli/öğrenci hesabı seçin.');
   if(v.remove)await db.query('delete from student_access where profile=$1 and student=$2',[v.profile,v.student]);else await db.query('insert into student_access values($1,$2) on conflict do nothing',[v.profile,v.student]);return}
- case 'assign':await db.query('insert into staff_students values($1,$2) on conflict do nothing',[v.teacher,v.student]);return;
+ case 'assign':if(v.remove)await db.query('delete from staff_students where teacher=$1 and student=$2',[v.teacher,v.student]);else await db.query('insert into staff_students values($1,$2) on conflict do nothing',[v.teacher,v.student]);return;
  case 'resetPassword':{
   const target=await one(db,'select id from profiles where id=$1',[v.profile]);demand(target,'Hesap bulunamadı.',404);
   await updatePassword(db,target.id,v.password);

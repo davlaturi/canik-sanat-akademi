@@ -45,4 +45,14 @@ create policy notice_scope on notifications for select using(can_view_student(st
 create policy delivery_scope on deliveries for select using(recipient=viewer_id());
 create policy self_profile on profiles for select using(id=viewer_id() or is_admin());
 create policy family_links on student_access for select using(profile=viewer_id() or is_admin());
+create policy public_programs on programs for select using(true);
+create policy public_content on content for select using(true);
+create policy teacher_scope on teachers for select using(published or is_admin() or profile_id=viewer_id());
+create policy teacher_program_scope on teacher_programs for select using(exists(select 1 from teachers t where t.id=teacher and (t.published or is_admin() or t.profile_id=viewer_id())));
+create policy room_scope on rooms for select using(is_admin() or exists(select 1 from teachers where profile_id=viewer_id()));
+create policy staff_student_scope on staff_students for select using(is_admin() or can_view_student(student));
+create policy session_scope on sessions for select using(is_admin() or exists(select 1 from teachers t where t.id=teacher and t.profile_id=viewer_id()) or exists(select 1 from participants p where p.session=id and can_view_student(p.student)));
+create policy credit_scope on credits for select using(can_view_student(student));
+create policy settings_scope on settings for select using(is_admin() or exists(select 1 from teachers where profile_id=viewer_id()));
+create policy application_scope on applications for select using(is_admin());
 

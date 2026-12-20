@@ -4,6 +4,11 @@ export async function api(path,body){
  const r=await fetch('/api/'+path,body===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const v=await r.json();if(!r.ok)throw new Error(v.error||'Bağlantı kurulamadı.');return v
 }
+export async function fetchMaterial(id){
+ const r=await fetch('/api/file/'+id,{cache:'no-store'});
+ if(!r.ok)throw new Error('Materyal açılamadı. Oturumu ve dosya erişimini kontrol edin.');
+ return {blob:await r.blob()};
+}
 export const day=d=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
 export const time=d=>new Date(d).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'medium',timeStyle:'short'});
 export const input=(name,label,type='text',value='',attr='required')=>`<label>${label}<input name="${name}" type="${type}" value="${e(value)}" ${attr}></label>`;
