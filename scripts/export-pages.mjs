@@ -31,7 +31,7 @@ function refreshBranch(){
 showBranch(activeBranch);refreshBranch();mountRecital();
 document.addEventListener('click',event=>{if(event.target.closest('[data-branch]'))refreshBranch()});
 function route(){
- const id=['branslar','resim','egitim','egitmenler','iletisim'].includes(location.hash.slice(1))?location.hash.slice(1):'genel';
+ const id=['branslar','resim','egitim','egitmenler','duyurular','iletisim'].includes(location.hash.slice(1))?location.hash.slice(1):'genel';
  drawNavigation(id);if(id==='genel')window.scrollTo(0,0);else requestAnimationFrame(()=>$(id)?.scrollIntoView());
 }
 window.addEventListener('hashchange',route);route();`);

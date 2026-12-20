@@ -83,7 +83,7 @@ function syncHeader(){
 }
 window.addEventListener('scroll',syncHeader,{passive:true});
 syncHeader();
-const navSections=['genel','branslar','resim','egitim','egitmenler','iletisim'];
+const navSections=['genel','branslar','resim','egitim','egitmenler','duyurular','iletisim'];
 let navScrollLockUntil=0;
 function moveNavIndicator(target){
   const tabs=$('tabs');if(!tabs)return;
@@ -111,7 +111,7 @@ function drawNavigation(route){
   document.body.classList.toggle('visitor',home);
   const tabs=$('tabs');if(!tabs)return home;
   if(!home){tabs.classList.remove('has-indicator');tabs.innerHTML='';return false}
-  const links=[['genel','Ana Sayfa'],['branslar','Müzik Kursları'],['resim','Resim Kursları'],['egitim','Eğitim Yaklaşımı'],['egitmenler','Eğitmenler'],['iletisim','İletişim']];
+  const links=[['genel','Ana Sayfa'],['branslar','Müzik Kursları'],['resim','Resim Kursları'],['egitim','Eğitim Yaklaşımı'],['egitmenler','Eğitmenler'],['duyurular','Duyurular'],['iletisim','İletişim']];
   if(!tabs.dataset.homeNav||!tabs.querySelector('.nav-indicator')){
     tabs.innerHTML=links.map(([id,label])=>`<a href="#${id}">${label}</a>`).join('')+'<span class="nav-indicator" aria-hidden="true"></span>';
     tabs.dataset.homeNav='1';

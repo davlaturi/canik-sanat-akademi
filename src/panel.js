@@ -266,9 +266,9 @@ function management(){
  +block('Programlar ve eğitmenler',
   state.programs.map(p=>line(p.name,p.ages+' · '+p.mode+' · '+p.minutes+' dk',act('program','Düzenle',p.id,true))).join('')
   +state.teachers.map(t=>line(t.name,t.bio?t.bio.slice(0,90):'Biyografi eklenmedi',act('teacher','Profil ve medya',t.id,true),badge(t.published?'Vitrinde':'Taslak',t.published?'ok':'neutral'))).join(''))
- +block('Galeri ve SSS',
-  bar(act('content','+ İçerik ekle'))
-  +list(state.content||[],c=>line(c.title,c.body.slice(0,100),act('content','Düzenle',c.id,true),badge(c.kind==='faq'?'SSS':'Galeri','neutral'))));
+ +block('Duyuru, etkinlik, galeri ve SSS',
+  bar(act('content','+ Duyuru / İçerik ekle'))
+  +list(state.content||[],c=>line(c.title,c.body.slice(0,100),act('content','Düzenle',c.id,true),badge(c.kind==='event'?'Duyuru / Etkinlik':c.kind==='faq'?'SSS':'Galeri',c.kind==='event'?'wine':'neutral'))));
 }
 
 function html(){
@@ -724,7 +724,7 @@ async function manageAction(op,id){
  if(op==='teacher'){const t=byId(state.teachers,id);const current=await api('public');const published=current.teachers.find(x=>x.id===id);
   const boxes=state.programs.map(p=>'<label class="tick"><input type="checkbox" name="programs" value="'+p.id+'" '+((t.program_ids||[]).includes(p.id)||published?.programs.includes(p.name)?'checked':'')+'>'+e(p.name)+'</label>').join('');
   return generic(op,t.name,area('bio','Biyografi',t.bio)+input('media','Performans ses/video bağlantısı','url',t.media,'')+'<fieldset><legend>Branşlar</legend>'+boxes+'</fieldset>'+check('published','Vitrinde yayımla',t.published),{id})}
- if(op==='content'){const c=byId(state.content,id)||{};return generic(op,'Vitrin içeriği',select('kind','Tür',[['gallery','Dinleti / konser'],['faq','Sık sorulan soru']],c.kind)+input('title','Başlık / soru','text',c.title)+area('body','Açıklama / yanıt',c.body)+input('media','Galeri görseli veya video bağlantısı','url',c.media,'')+(id?act('removeContent','İçeriği kaldır',id,true):''),{id})}
+ if(op==='content'){const c=byId(state.content,id)||{};return generic(op,'Vitrin içeriği',select('kind','Tür',[['event','Duyuru / Etkinlik'],['gallery','Dinleti / sergi galerisi'],['faq','Sık sorulan soru']],c.kind||'event')+input('title','Başlık / soru','text',c.title)+area('body','Açıklama / duyuru metni',c.body)+input('media','Etkinlik fotoğrafı veya video bağlantısı (isteğe bağlı)','url',c.media,'')+(id?act('removeContent','İçeriği kaldır',id,true):''),{id})}
  if(op==='removeContent')return dialog('Vitrin içeriğini kaldır',line(byId(state.content,id).title,'Bu içerik vitrinden kaldırılacak.'),()=>call('deleteContent',{id}),'Kaldır');
  if(op==='application')return generic(op,'Başvuru durumu',select('status','Durum',['Yeni','Görüşüldü','Kayıt oldu','Kapatıldı'],byId(state.applications,id).status),{id});
  if(op==='import'){

@@ -78,7 +78,7 @@ header{
   transition:transform .44s cubic-bezier(.22,1,.36,1),width .44s cubic-bezier(.22,1,.36,1),opacity .26s ease;
   will-change:transform,width;
 }
-#branslar,#resim,#egitim,#egitmenler,#iletisim{scroll-margin-top:96px}
+#branslar,#resim,#egitim,#egitmenler,#duyurular,#iletisim{scroll-margin-top:96px}
 
 .desk-link,.brass-button{
   display:inline-flex;align-items:center;justify-content:center;gap:10px;
