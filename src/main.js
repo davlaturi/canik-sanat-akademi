@@ -2,7 +2,7 @@ import {api,e,input,formData,message} from './ui.js';
 import {quickDemoLogin, resetDemoDb} from './demo-store.js';
 import {publicSections,programInfo,trial} from './showcase.js';
 import {showPanel} from './panel.js';
-const homeRoutes=['genel','branslar','resim','egitim','iletisim'];
+const homeRoutes=['genel','branslar','resim','egitim','egitmenler','iletisim'];
 let epoch=0,publicData=null;
 window.$=id=>document.getElementById(id);
 function login(setup){
@@ -24,7 +24,7 @@ async function render(){
  if(home){
   $('page').innerHTML=academyHome()+'<div id="public-extra"></div>';mountRecital();showBranch(activeBranch);
   if(route==='genel')window.scrollTo(0,0);else requestAnimationFrame(()=>$(route)?.scrollIntoView());
-  try{const data=await api('public');if(turn!==epoch)return;publicData=data;$('public-extra').innerHTML=publicSections(data);addFacts()}catch(err){if(turn===epoch)$('public-extra').textContent='Kurs bilgileri yüklenemedi. Sayfayı yenileyebilirsiniz.'}
+  try{const data=await api('public');if(turn!==epoch)return;publicData=data;$('public-extra').innerHTML=publicSections(data);addFacts();if(route!=='genel')requestAnimationFrame(()=>$(route)?.scrollIntoView())}catch(err){if(turn===epoch)$('public-extra').textContent='Kurs bilgileri yüklenemedi. Sayfayı yenileyebilirsiniz.'}
  }else{
   stopRecital();$('page').innerHTML='<p class="empty" role="status">Defter açılıyor…</p>';$('tabs').innerHTML='';
   try{const {user,setup}=await api('me');if(turn!==epoch)return;if(!user){login(setup);return}const data=await api('panel');if(turn===epoch)showPanel(data,route,render)}catch(err){if(turn===epoch)$('page').innerHTML='<p class="empty">'+e(err.message)+'</p>'}

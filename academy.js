@@ -18,7 +18,7 @@ function academyHome(){
     <div class="stage-inner"><div class="place"><span class="place-rule" aria-hidden="true"></span><span>Canik, Samsun · Kuruluş 2026</span></div>
     <h1 id="academy-title">Canik Sanat<br>Akademi</h1>
     <p>Enstrüman, şan ve resim eğitimi. İlk notadan ve çizgiden sahneye,<br class="wide-only"> kendi temponuzda, özenle ilerleyin.</p>
-    <div class="stage-actions"><a href="#branslar" class="brass-button">Branşları keşfet <span aria-hidden="true">→</span></a><a href="#resim" class="light-link">Resim kursları</a><a href="#iletisim" class="light-link">İletişim ve konum</a></div></div>
+    <div class="stage-actions"><a href="#branslar" class="brass-button">Müzik kurslarını keşfet <span aria-hidden="true">→</span></a><a href="#resim" class="light-link">Resim kursları</a><a href="#iletisim" class="light-link">İletişim ve konum</a></div></div>
     <div class="recital-controls" role="group" aria-label="Kapak oynatımı">
       <span class="recital-caption" aria-hidden="true">Vivaldi · Dört Mevsim</span>
       <button type="button" id="score-sound">Dört Mevsim’i dinle</button>
@@ -26,14 +26,14 @@ function academyHome(){
     </div><div class="score-edge" aria-hidden="true"></div></section>
     <section class="pillars-strip" aria-label="Akademi öne çıkanlar">
       <div class="pillars-inner">
-        <div class="pillar"><strong>11 Müzik Branşı</strong><span>Enstrüman ve şan disiplinleri</span></div>
+        <div class="pillar"><strong>11 Müzik Kursu</strong><span>Enstrüman ve şan disiplinleri</span></div>
         <div class="pillar"><strong>Resim Kursları</strong><span>Görsel sanatlar ve atölye eğitimi</span></div>
         <div class="pillar"><strong>+6 Yaş · 60 Dk</strong><span>Tüm branşlarda standart ders süresi</span></div>
         <div class="pillar"><strong>Birebir &amp; Grup</strong><span>Seviyeye özel düzenli takip</span></div>
       </div>
     </section>
     <section class="catalog" id="branslar" aria-labelledby="catalog-title">
-    <div class="catalog-head"><div><span class="section-eyebrow">Müzik Disiplinleri</span><h2 id="catalog-title">Eğitim branşları</h2></div><p>Çalışma konularını ve ders detaylarını görmek için bir branş seçin. Tüm derslerimiz +6 yaş ve 60 dakikadır.</p></div>
+    <div class="catalog-head"><div><span class="section-eyebrow">Müzik Disiplinleri</span><h2 id="catalog-title">Müzik kursları</h2></div><p>Çalışma konularını ve ders detaylarını görmek için bir enstrüman seçin. Tüm derslerimiz +6 yaş ve 60 dakikadır.</p></div>
     <div class="instrument-tabs" role="group" aria-label="Branş seçimi">${branchKeys.map(name=>`<button type="button" data-branch="${name}" aria-pressed="false">${name}</button>`).join('')}</div>
     <article id="branch-detail" aria-live="polite"></article></section>
     <section id="resim" class="education painting-section" aria-labelledby="resim-title">
@@ -84,9 +84,9 @@ function syncHeader(){
 window.addEventListener('scroll',syncHeader,{passive:true});
 syncHeader();
 function drawNavigation(route){
-  const home=['genel','branslar','resim','egitim','iletisim'].includes(route);
+  const home=['genel','branslar','resim','egitim','egitmenler','iletisim'].includes(route);
   document.body.classList.toggle('visitor',home);
-  const links=home?[['genel','Ana Sayfa'],['branslar','Müzik Branşları'],['resim','Resim Kursları'],['egitim','Eğitim Yaklaşımı'],['iletisim','İletişim']]:[];
+  const links=home?[['genel','Ana Sayfa'],['branslar','Müzik Kursları'],['resim','Resim Kursları'],['egitim','Eğitim Yaklaşımı'],['egitmenler','Eğitmenler'],['iletisim','İletişim']]:[];
   $('tabs').innerHTML=links.map(([id,label])=>`<a href="#${id}" ${id===route?'class="on" aria-current="page"':''}>${label}</a>`).join('');
   return home;
 }
