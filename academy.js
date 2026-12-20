@@ -86,7 +86,7 @@ syncHeader();
 const navSections=['genel','branslar','resim','egitim','egitmenler','duyurular','iletisim'];
 let navScrollLockUntil=0;
 function moveNavIndicator(target){
-  const tabs=$('tabs');if(!tabs)return;
+  const tabs=document.getElementById('tabs');if(!tabs)return;
   const bar=tabs.querySelector('.nav-indicator');if(!bar)return;
   const link=target||tabs.querySelector('a.on');
   if(!link){bar.style.opacity='0';return}
@@ -98,7 +98,7 @@ function moveNavIndicator(target){
   bar.style.opacity='1';
 }
 function setActiveNav(route){
-  const tabs=$('tabs');if(!tabs)return;
+  const tabs=document.getElementById('tabs');if(!tabs)return;
   tabs.querySelectorAll('a').forEach(a=>{
     const active=a.getAttribute('href')==='#'+route;
     a.classList.toggle('on',active);
@@ -109,7 +109,7 @@ function setActiveNav(route){
 function drawNavigation(route){
   const home=navSections.includes(route);
   document.body.classList.toggle('visitor',home);
-  const tabs=$('tabs');if(!tabs)return home;
+  const tabs=document.getElementById('tabs');if(!tabs)return home;
   if(!home){tabs.classList.remove('has-indicator');tabs.innerHTML='';return false}
   const links=[['genel','Ana Sayfa'],['branslar','Müzik Kursları'],['resim','Resim Kursları'],['egitim','Eğitim Yaklaşımı'],['egitmenler','Eğitmenler'],['duyurular','Duyurular'],['iletisim','İletişim']];
   if(!tabs.dataset.homeNav||!tabs.querySelector('.nav-indicator')){
@@ -191,7 +191,7 @@ window.addEventListener('scroll',()=>{
     const y=window.scrollY+150;
     let current='genel';
     for(const id of navSections.slice(1)){
-      const el=$(id);
+      const el=document.getElementById(id);
       if(el&&el.offsetTop<=y)current=id;
     }
     setActiveNav(current);
