@@ -131,7 +131,7 @@ export async function command(db,u,op,v){
   const s=v.id?await one(db,'update students set name=$1,program=$2,level=$3,phone=$4,email=$5,guardian_name=$6,photo_consent=$7,active=$8 where id=$9 returning id',[...args,v.id]):await one(db,'insert into students(name,program,level,phone,email,guardian_name,photo_consent,active) values($1,$2,$3,$4,$5,$6,$7,$8) returning id',args);
   if(v.teacher)await db.query('insert into staff_students values($1,$2) on conflict do nothing',[v.teacher,s.id]);return}
  case 'room':await db.query('insert into rooms(name,capacity) values($1,$2)',[word(v.name),number(v.capacity,1,100)]);return;
- case 'settings':{const wa=String(v.wa||'').replace(/\D/g,'');demand(!wa||/^\d{10,15}$/.test(wa),'Ülke koduyla geçerli numara girin.');
+ case 'settings':{const waRaw=String(v.wa||'').trim();const wa=/^https:\/\/wa\.me\//i.test(waRaw)?waRaw:waRaw.replace(/\D/g,'');demand(!wa||/^https:\/\/wa\.me\//i.test(wa)||/^\d{10,15}$/.test(wa),'Geçerli WhatsApp bağlantısı veya ülke koduyla numara girin.');
   const mapRaw=String(v.map_url||'').trim();
   const mapSrc=mapRaw.match(/src=["']([^"']+)["']/i)?.[1]||mapRaw;
   const mapClean=mapSrc?mediaUrl(mapSrc):'';

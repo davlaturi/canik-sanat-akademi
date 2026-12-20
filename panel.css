@@ -437,6 +437,22 @@ body:not(.visitor) .bar{flex-wrap:wrap}
   white-space:pre-line;padding:18px 20px;border-radius:10px;
   background:#faf6ef;border:1px solid var(--line);
 }
+.location-contact{
+  display:flex;flex-direction:column;gap:4px;
+  padding:14px 20px;border-radius:10px;
+  background:#faf6ef;border:1px solid var(--line);
+}
+.location-phone{
+  font:600 22px/1.25 var(--serif);color:var(--wine);letter-spacing:.01em;
+}
+.location-phone:hover{color:var(--brass-deep)}
+.painting-facts{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  margin-top:26px;padding:22px 28px;border-radius:14px;
+  background:var(--ivory);border:1px solid rgba(154,115,70,.24);
+  box-shadow:var(--shadow-soft);
+}
+.painting-facts .program-facts{margin:0}
 .location-pending{
   padding:18px 20px;border-radius:10px;
   background:#faf6ef;border:1px dashed rgba(154,115,70,.38);

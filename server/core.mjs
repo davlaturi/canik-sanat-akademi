@@ -47,8 +47,12 @@ export async function openDb(path){
  if(!(await one(db,"select to_regclass('academy.profiles') as existing")).existing){
   await db.transaction(async tx=>{
    await tx.exec(await readFile(new URL('../supabase/migrations/001_academy.sql',import.meta.url),'utf8'));
-   for(const name of ['Piyano','Keman','Gitar','Bağlama','Şan','Flüt','Çello','Davul'])await tx.query("insert into programs(name,ages,mode,minutes) values($1,'Seviye görüşmesinde belirlenir','Birebir',45)",[name]);
-   await tx.exec("insert into rooms(name,capacity) values('Derslik 1',4);insert into content(kind,title,body) values('faq','Deneme dersine nasıl başvurabilirim?','Branşınızı ve uygun olduğunuz saatleri başvuru formunda belirtebilirsiniz.'),('faq','Ders programımı nereden görebilirim?','Akademi Defteri hesabınızda size ait dersler, ödevler ve eğitmen notları yer alır.');");
+   for(const name of ['Piyano','Keman','Gitar','Bağlama','Şan','Flüt','Çello','Davul','Ney','Kanun','Ud','Resim'])await tx.query("insert into programs(name,ages,mode,minutes) values($1,'+6 yaş','Birebir ve grup',60)",[name]);
+   await tx.query("update settings set wa=$1,address=$2,map_url=$3 where id=1",['https://wa.me/message/RNFDSIGIQPIOC1','Canik Sanat Akademi C.S.A., Hasköy, 55080 Canik/Samsun','https://maps.app.goo.gl/JCeW9DD81Q1VcMvL6?g_st=aw']);
+   for(const [name,bio] of [['Suna Alan','Görsel Sanatlar'],['Özgür Feryat Şenocak','Müzik Öğretmeni'],['Kübra Koçyiğit','Müzik Öğretmeni'],['Mehmet Ali Erdoğan','Müzik Öğretmeni'],['Tuba Eroğlu','Görsel Sanatlar']]){
+    await tx.query("insert into teachers(name,bio,published) values($1,$2,true) on conflict(name) do nothing",[name,bio]);
+   }
+   await tx.exec("insert into rooms(name,capacity) values('Derslik 1',4);insert into content(kind,title,body) values('faq','Derslere nasıl kayıt olabilirim?','0551 875 86 56 numaralı telefondan veya WhatsApp hattımız üzerinden doğrudan bilgi alıp kayıt oluşturabilirsiniz.'),('faq','Yaş grubu ve ders süreleri nasıldır?','Tüm müzik ve resim kurslarımız +6 yaş için uygundur ve ders süreleri 60 dakikadır.');");
   });
  }else{
   await db.exec("alter table academy.students add column if not exists email text not null default '', add column if not exists guardian_name text not null default '', add column if not exists photo_consent boolean not null default false, add column if not exists active boolean not null default true; alter table academy.progress add column if not exists stage text not null default '', add column if not exists done boolean not null default false; alter table academy.settings add column if not exists address text not null default '', add column if not exists map_url text not null default '';");
