@@ -83,10 +83,76 @@ function syncHeader(){
 }
 window.addEventListener('scroll',syncHeader,{passive:true});
 syncHeader();
-function drawNavigation(route){
-  const home=['genel','branslar','resim','egitim','egitmenler','iletisim'].includes(route);
-  document.body.classList.toggle('visitor',home);
-  const links=home?[['genel','Ana Sayfa'],['branslar','Müzik Kursları'],['resim','Resim Kursları'],['egitim','Eğitim Yaklaşımı'],['egitmenler','Eğitmenler'],['iletisim','İletişim']]:[];
-  $('tabs').innerHTML=links.map(([id,label])=>`<a href="#${id}" ${id===route?'class="on" aria-current="page"':''}>${label}</a>`).join('');
-  return home;
+const navSections=['genel','branslar','resim','egitim','egitmenler','iletisim'];
+let navScrollLockUntil=0;
+function moveNavIndicator(target){
+  const tabs=$('tabs');if(!tabs)return;
+  const bar=tabs.querySelector('.nav-indicator');if(!bar)return;
+  const link=target||tabs.querySelector('a.on');
+  if(!link){bar.style.opacity='0';return}
+  const inset=12;
+  const w=Math.max(18,link.offsetWidth-inset*2);
+  const x=link.offsetLeft+inset;
+  bar.style.width=w+'px';
+  bar.style.transform=`translateX(${x}px)`;
+  bar.style.opacity='1';
 }
+function setActiveNav(route){
+  const tabs=$('tabs');if(!tabs)return;
+  tabs.querySelectorAll('a').forEach(a=>{
+    const active=a.getAttribute('href')==='#'+route;
+    a.classList.toggle('on',active);
+    if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  });
+  moveNavIndicator();
+}
+function drawNavigation(route){
+  const home=navSections.includes(route);
+  document.body.classList.toggle('visitor',home);
+  const tabs=$('tabs');if(!tabs)return home;
+  if(!home){tabs.classList.remove('has-indicator');tabs.innerHTML='';return false}
+  const links=[['genel','Ana Sayfa'],['branslar','Müzik Kursları'],['resim','Resim Kursları'],['egitim','Eğitim Yaklaşımı'],['egitmenler','Eğitmenler'],['iletisim','İletişim']];
+  if(!tabs.dataset.homeNav||!tabs.querySelector('.nav-indicator')){
+    tabs.innerHTML=links.map(([id,label])=>`<a href="#${id}">${label}</a>`).join('')+'<span class="nav-indicator" aria-hidden="true"></span>';
+    tabs.dataset.homeNav='1';
+    tabs.classList.add('has-indicator');
+  }
+  setActiveNav(route);
+  requestAnimationFrame(()=>moveNavIndicator());
+  return true;
+}
+document.addEventListener('pointerover',ev=>{
+  const a=ev.target.closest('#tabs a');if(a)moveNavIndicator(a);
+});
+document.addEventListener('pointerout',ev=>{
+  const tabs=ev.target.closest('#tabs');
+  if(tabs&&!tabs.contains(ev.relatedTarget))moveNavIndicator();
+});
+document.addEventListener('focusin',ev=>{
+  const a=ev.target.closest('#tabs a');if(a)moveNavIndicator(a);
+});
+document.addEventListener('focusout',ev=>{
+  const tabs=ev.target.closest('#tabs');
+  if(tabs&&!tabs.contains(ev.relatedTarget))moveNavIndicator();
+});
+document.addEventListener('click',ev=>{
+  const a=ev.target.closest('#tabs a');
+  if(a){navScrollLockUntil=Date.now()+750}
+});
+let navRaf=0;
+window.addEventListener('scroll',()=>{
+  if(!document.body.classList.contains('visitor')||Date.now()<navScrollLockUntil)return;
+  if(navRaf)return;
+  navRaf=requestAnimationFrame(()=>{
+    navRaf=0;
+    const y=window.scrollY+150;
+    let current='genel';
+    for(const id of navSections.slice(1)){
+      const el=$(id);
+      if(el&&el.offsetTop<=y)current=id;
+    }
+    setActiveNav(current);
+  });
+},{passive:true});
+window.addEventListener('resize',()=>moveNavIndicator(),{passive:true});
+if(document.fonts?.ready)document.fonts.ready.then(()=>moveNavIndicator());
