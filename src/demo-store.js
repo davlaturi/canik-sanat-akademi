@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'canik-akademi-pages-demo-v5';
+const STORAGE_KEY = 'canik-akademi-pages-demo-v6';
 const SESSION_KEY = 'canik-akademi-pages-user-v1';
 
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Math.random().toString(36).slice(2) + Date.now().toString(36));
@@ -143,9 +143,9 @@ function buildInitialState() {
   ];
 
   const content = [
-    {id: 'c-ev1', kind: 'event', title: 'Yeni Dönem Müzik ve Resim Kayıtları', body: '+6 yaş tüm öğrencilerimiz için 60 dakikalık birebir ve grup müzik kursları ile resim atölyesi kayıtlarımız devam ediyor. Bilgi ve kayıt için 0551 875 86 56 numaralı telefondan veya WhatsApp hattımızdan ulaşabilirsiniz.', media: ''},
+    {id: 'c-ev1', kind: 'event', title: 'Yeni Dönem Müzik ve Resim Kayıtları', body: '+6 yaş tüm öğrencilerimiz için 60 dakikalık birebir ve grup müzik kursları ile resim atölyesi kayıtlarımız devam ediyor. Bilgi ve kayıt için WhatsApp hattımızdan bize ulaşabilirsiniz.', media: ''},
     {id: 'c-ev2', kind: 'event', title: 'Atölye ve Dinleti Paylaşımları', body: 'Kurs duyurularımız, öğrenci dinletileri, sergi tarihleri ve etkinlik fotoğraflarımız düzenli olarak bu alanda paylaşılacaktır.', media: 'prova.webp'},
-    {id: 'c-1', kind: 'faq', title: 'Derslere nasıl kayıt olabilirim?', body: '0551 875 86 56 numaralı telefondan veya WhatsApp hattımız üzerinden doğrudan bilgi alıp kayıt oluşturabilirsiniz.', media: ''},
+    {id: 'c-1', kind: 'faq', title: 'Derslere nasıl kayıt olabilirim?', body: 'WhatsApp hattımız üzerinden doğrudan bilgi alıp kayıt oluşturabilirsiniz.', media: ''},
     {id: 'c-2', kind: 'faq', title: 'Yaş grubu ve ders süreleri nasıldır?', body: 'Tüm müzik ve resim kurslarımız +6 yaş için uygundur ve her ders 60 dakika sürer.', media: ''},
     {id: 'c-3', kind: 'faq', title: 'Gelemediğim dersler için telafi hakkı var mı?', body: 'Derse en az 24 saat kala bildirilen iptallerde eğitmeninizle birlikte uygun bir telafi saati planlanır.', media: ''}
   ];

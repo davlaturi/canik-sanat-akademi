@@ -251,7 +251,7 @@ const QUICK_TEMPLATES=[
    meta1Label:'YAŞ GRUBU',meta1Value:'+6 Yaş',
    meta2Label:'DERS SÜRESİ',meta2Value:'60 Dakika',
    meta3Label:'EĞİTİM',meta3Value:'Birebir & Grup',
-   cta:'Bilgi & Kayıt · 0551 875 86 56',
+   cta:'Bilgi & Kayıt için WhatsApp’tan Ulaşın',
    handle:'@caniksanatakademi',
    photoPreset:'none',photoOpacity:46
   }
@@ -267,7 +267,7 @@ const QUICK_TEMPLATES=[
    meta1Label:'YAŞ GRUBU',meta1Value:'+6 Yaş',
    meta2Label:'DERS SÜRESİ',meta2Value:'60 Dakika',
    meta3Label:'KONUM',meta3Value:'Hasköy, Canik',
-   cta:'WhatsApp & Bilgi · 0551 875 86 56',
+   cta:'WhatsApp & DM ile Bilgi Alın',
    handle:'@caniksanatakademi',
    photoPreset:'none',photoOpacity:46
   }
@@ -283,7 +283,7 @@ const QUICK_TEMPLATES=[
    meta1Label:'YAŞ GRUBU',meta1Value:'+6 Yaş',
    meta2Label:'DERS SÜRESİ',meta2Value:'60 Dakika',
    meta3Label:'YERLEŞKE',meta3Value:'Canik Sanat Akademi',
-   cta:'İletişim · 0551 875 86 56',
+   cta:'WhatsApp & DM ile İletişime Geçin',
    handle:'@caniksanatakademi',
    photoPreset:'none',photoOpacity:46
   }
@@ -299,7 +299,7 @@ const QUICK_TEMPLATES=[
    meta1Label:'YAŞ GRUBU',meta1Value:'+6 Yaş',
    meta2Label:'DERS SÜRESİ',meta2Value:'60 Dakika',
    meta3Label:'KONUM',meta3Value:'Hasköy, Canik',
-   cta:'Bilgi & Kayıt · 0551 875 86 56',
+   cta:'Bilgi & Kayıt için WhatsApp’tan Ulaşın',
    handle:'@caniksanatakademi',
    photoPreset:'none',photoOpacity:44
   }
@@ -315,7 +315,7 @@ const QUICK_TEMPLATES=[
    meta1Label:'TARİH',meta1Value:'Cumartesi',
    meta2Label:'SAAT',meta2Value:'18.00',
    meta3Label:'YER',meta3Value:'Canik Sanat Akademi',
-   cta:'Rezervasyon · 0551 875 86 56',
+   cta:'Rezervasyon için WhatsApp’tan Ulaşın',
    handle:'@caniksanatakademi',
    photoPreset:'prova.webp',photoOpacity:48
   }
@@ -331,7 +331,7 @@ const QUICK_TEMPLATES=[
    meta1Label:'BRANŞLAR',meta1Value:'11 Müzik + Resim',
    meta2Label:'DERS SÜRESİ',meta2Value:'+6 Yaş · 60 Dk',
    meta3Label:'ADRES',meta3Value:'Hasköy, Canik',
-   cta:'İletişim · 0551 875 86 56',
+   cta:'WhatsApp & DM ile İletişime Geçin',
    handle:'@caniksanatakademi',
    photoPreset:'prova.webp',photoOpacity:56
   }
@@ -344,7 +344,7 @@ const QUICK_TEMPLATES=[
    title:'Haftalık Ders\nProgramı Bilgilendirmesi',
    subtitle:'Velilerimizin ve öğrencilerimizin bilgisine: Güncel ders saatleri ve atölye planlamaları için akademimizle iletişime geçebilirsiniz.',
    signature:'',
-   meta1Label:'İLETİŞİM',meta1Value:'0551 875 86 56',
+   meta1Label:'İLETİŞİM',meta1Value:'WhatsApp & DM',
    meta2Label:'DERS SÜRESİ',meta2Value:'60 Dakika',
    meta3Label:'YERLEŞKE',meta3Value:'Hasköy, Canik',
    cta:'WhatsApp Hattımız Aktif',
@@ -1518,7 +1518,7 @@ function buildCaptionText(){
    [formState.meta3Label,formState.meta3Value]
   ].filter(([,v])=>String(v||'').trim()).map(([l,v])=>`• ${l}: ${v}`),
   '',
-  ...(isGreeting?[]:['📞 Bilgi ve Kayıt: 0551 875 86 56','💬 WhatsApp: https://wa.me/message/RNFDSIGIQPIOC1']),
+  ...(isGreeting?[]:['💬 Bilgi ve Kayıt (WhatsApp): https://wa.me/message/RNFDSIGIQPIOC1']),
   '📍 Canik Sanat Akademi · Hasköy, Canik / Samsun',
   '',
   tags
