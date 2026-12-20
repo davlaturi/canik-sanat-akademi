@@ -1,4 +1,4 @@
-import {api,e,day,time,input,area,select,check,choices,options,act,empty,dialog,message,formData} from './ui.js';
+import {api,fetchMaterial,e,day,time,input,area,select,check,choices,options,act,empty,dialog,message,formData} from './ui.js';
 
 let state,route,selectedStudent='',selectedDay=day(new Date()),calendarMode='week';
 let teacherFilter='',roomFilter='',studentQuery='',programFilter='',statusFilter='active',refresh;
@@ -117,7 +117,7 @@ function progressRows(data,kindMode=''){
   }
   if(x.filename){
    btns.push(act('viewMaterial','Önizle',x.id,true));
-   btns.push('<a class="secondary" href="/api/file/'+e(x.id)+'">İndir</a>');
+   btns.push(act('downloadMaterial','İndir',x.id,true));
   }
   if(canModifyEntry(x)){
    btns.push(act('editProgress','Düzenle',x.id,true));
@@ -494,10 +494,15 @@ function openReportCard(id){
   ].filter(v=>v!==null&&v!==undefined).join('\n').replace(/\n{3,}/g,'\n\n');
  };
 
- document.getElementById('kr-wa').onclick=()=>{
-  let ph=(phoneEl.value||'').replace(/\D/g,'');
+ function normalizeWaPhone(raw){
+  let ph=String(raw||'').replace(/\D/g,'');
+  if(ph.startsWith('00'))ph=ph.slice(2);
   if(ph.length===11&&ph[0]==='0')ph='90'+ph.slice(1);
   else if(ph.length===10)ph='90'+ph;
+  return ph;
+ }
+ document.getElementById('kr-wa').onclick=()=>{
+  const ph=normalizeWaPhone(phoneEl.value);
   const target=ph?'https://wa.me/'+ph+'?text=':'https://wa.me/?text=';
   window.open(target+encodeURIComponent(buildShareText()),'_blank','noopener,noreferrer');
  };
@@ -528,7 +533,8 @@ function openReportCard(id){
    saveBtn.disabled=true;
    try{
     await api('action/progress',{student:s.id,kind:'Ders özeti',title:(termEl.value||'Dönem')+' Karne Değerlendirmesi',note:text,visible:true});
-    await refresh();
+    state=await api('panel');
+    paint();
     message('Geri bildirim notu öğrenci dosyasına kaydedildi.');
    }catch(err){message(err.message)}finally{saveBtn.disabled=false}
   };
@@ -554,6 +560,7 @@ function openWhatsappModal(id){
   +area('text','Mesaj metni',templates.ozet,'required'),
   async v=>{
    let phone=(s.phone||'').replace(/\D/g,'');
+   if(phone.startsWith('00'))phone=phone.slice(2);
    if(phone.length===11&&phone[0]==='0')phone='90'+phone.slice(1);
    else if(phone.length===10)phone='90'+phone;
    window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(v.text),'_blank','noopener,noreferrer');
@@ -584,12 +591,19 @@ function scheduleModal(defaultDate){
 
 async function action(op,id){
  if(op==='viewMaterial'){
-  const entry=byId(state.progress,id),response=await fetch('/api/file/'+id,{cache:'no-store'});
-  if(!response.ok)throw new Error('Materyal açılamadı. Oturumu ve dosya erişimini kontrol edin.');
-  const blob=await response.blob(),url=URL.createObjectURL(blob),mime=blob.type;
-  const player=mime==='application/pdf'?'<iframe sandbox title="PDF nota" src="'+url+'"></iframe>':mime.startsWith('video/')?'<video controls playsinline src="'+url+'"></video>':'<audio controls src="'+url+'"></audio>';
-  dialog(entry.title,'<div class="material-preview">'+player+'</div><a class="secondary" href="/api/file/'+id+'">Dosyayı indir</a>');
+  const entry=byId(state.progress,id);if(!entry)return;
+  const {blob}=await fetchMaterial(id);
+  const url=URL.createObjectURL(blob),mime=blob.type||'';
+  const player=mime==='application/pdf'?'<iframe sandbox title="PDF nota" src="'+url+'"></iframe>':mime.startsWith('video/')?'<video controls playsinline src="'+url+'"></video>':mime.startsWith('audio/')?'<audio controls src="'+url+'"></audio>':'<p>Bu dosya türü tarayıcıda önizlenemiyor.</p>';
+  dialog(entry.title,'<div class="material-preview">'+player+'</div>'+act('downloadMaterial','Dosyayı indir',id,true));
   document.getElementById('dialog').addEventListener('close',()=>{URL.revokeObjectURL(url);document.querySelector('.material-preview')?.replaceChildren()},{once:true});return;
+ }
+ if(op==='downloadMaterial'){
+  const entry=byId(state.progress,id);if(!entry)return;
+  const {blob,filename}=await fetchMaterial(id);
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename||entry.filename||'materyal';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);return;
  }
  if(op==='logout'){await api('logout',{});return refresh()}
  if(op==='changePassword'){
@@ -703,7 +717,7 @@ async function manageAction(op,id){
  }
  if(op==='account')return generic(op,'Kullanıcı hesabı oluştur',input('name','Ad soyad')+input('login','Kullanıcı adı')+input('password','İlk parola','password','','minlength="10" maxlength="150" required')+select('role','Rol',[['family','Veli / Öğrenci'],['teacher','Eğitmen'],['admin','Yönetici']])+choices('students','Veli / Öğrenci rolü için bağlı öğrenciler',state.students)+select('teacher','Eğitmen rolü için mevcut eğitmen',[['','Yeni eğitmen'],...options(state.teachers.filter(t=>!t.profile_id))],'',''));
  if(op==='link')return generic(op,'Veli–öğrenci bağlantısı',select('profile','Veli / öğrenci hesabı',options(state.accounts.filter(a=>a.role==='family')))+stud()+check('remove','Bu bağlantıyı kaldır')+list(state.links,l=>line(label(state.accounts,l.profile),label(state.students,l.student))));
- if(op==='assign')return generic(op,'Öğrenci ata',teach()+stud());
+ if(op==='assign')return generic(op,'Eğitmen–öğrenci ataması',teach()+stud()+check('remove','Bu atamayı kaldır')+list(state.assignments||[],a=>line(a.teacher_name,label(state.students,a.student)),'Henüz atama yok.'));
  if(op==='room')return generic(op,'Derslik ekle',input('name','Derslik adı')+input('capacity','Kapasite','number',1,'required min="1" max="100"'));
  if(op==='settings'){const s=state.settings;return generic(op,'Kurum ayarları',input('wa','Kurumsal WhatsApp (ülke koduyla)','tel',s.wa,'')+area('address','Açık adres (netleştiğinde doldurun; boş bırakılırsa hazırlanıyor bilgisi görünür)',s.address||'')+input('map_url','Google Haritalar bağlantısı veya yerleştirme (embed) adresi','text',s.map_url||'','')+input('hours','Telafi için asgari bildirim (saat)','number',s.hours,'min="0" max="720" required')+area('notice','Başvuru aydınlatma metni · metin yayımlandığında başvurular açılır',s.notice)+area('memo','Eğitmenlerle paylaşılacak kurum notu',s.memo))}
  if(op==='program'){const p=byId(state.programs,id);return generic(op,p.name,input('ages','Yaş grubu','text',p.ages)+select('mode','Biçim',['Birebir','Grup','Birebir ve grup'],p.mode)+input('minutes','Ders süresi','number',p.minutes),{id})}

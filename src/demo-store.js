@@ -186,6 +186,28 @@ export function resetDemoDb() {
   saveDb(fresh);
   return fresh;
 }
+function safeHttpsUrl(v) {
+  const raw = String(v || '').trim();
+  if (!raw) return '';
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:') throw new Error('Adres HTTPS olmalı.');
+    return u.href;
+  } catch {
+    throw new Error('Geçerli bir HTTPS adresi girin.');
+  }
+}
+export function localMaterial(id) {
+  const db = loadDb();
+  const m = db.materials?.[id];
+  if (!m?.file) throw new Error('Materyal bulunamadı.');
+  const bin = atob(m.file);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const ext = String(m.filename || '').split('.').pop().toLowerCase();
+  const mime = {pdf: 'application/pdf', mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', mp4: 'video/mp4'}[ext] || 'application/octet-stream';
+  return {blob: new Blob([bytes], {type: mime}), filename: m.filename || 'materyal'};
+}
 export function quickDemoLogin(loginName) {
   const db = loadDb();
   const u = db.accounts.find(a => a.login === loginName);
@@ -429,14 +451,15 @@ export async function localApi(path, body) {
       const mapSrc = mapRaw.match(/src=["']([^"']+)["']/i)?.[1] || mapRaw;
       const waRaw = String(body.wa || '').trim();
       const waClean = /^https:\/\/wa\.me\//i.test(waRaw) ? waRaw : waRaw.replace(/\D/g, '');
-      Object.assign(db.settings, {wa: waClean, address: String(body.address || '').trim(), map_url: mapSrc, hours: Number(body.hours), notice: body.notice || '', memo: body.memo || ''});
+      Object.assign(db.settings, {wa: waClean, address: String(body.address || '').trim(), map_url: safeHttpsUrl(mapSrc), hours: Number(body.hours), notice: body.notice || '', memo: body.memo || ''});
       saveDb(db); return {ok: true};
     }
     if (op === 'program') { const p = db.programs.find(x => x.id === body.id); if (p) Object.assign(p, {ages: body.ages, mode: body.mode, minutes: Number(body.minutes)}); saveDb(db); return {ok: true}; }
-    if (op === 'teacher') { const t = db.teachers.find(x => x.id === body.id); if (t) Object.assign(t, {bio: body.bio || '', media: body.media || '', published: !!body.published, program_ids: body.programs || []}); saveDb(db); return {ok: true}; }
+    if (op === 'teacher') { const t = db.teachers.find(x => x.id === body.id); if (t) Object.assign(t, {bio: body.bio || '', media: safeHttpsUrl(body.media), published: !!body.published, program_ids: body.programs || []}); saveDb(db); return {ok: true}; }
     if (op === 'content') {
-      if (body.id) { const c = db.content.find(x => x.id === body.id); if (c) Object.assign(c, {kind: body.kind, title: body.title, body: body.body || '', media: body.media || ''}); }
-      else db.content.push({id: uid(), kind: body.kind, title: body.title, body: body.body || '', media: body.media || ''});
+      const cleanMedia = safeHttpsUrl(body.media);
+      if (body.id) { const c = db.content.find(x => x.id === body.id); if (c) Object.assign(c, {kind: body.kind, title: body.title, body: body.body || '', media: cleanMedia}); }
+      else db.content.push({id: uid(), kind: body.kind, title: body.title, body: body.body || '', media: cleanMedia});
       saveDb(db); return {ok: true};
     }
     if (op === 'deleteContent') { db.content = db.content.filter(x => x.id !== body.id); saveDb(db); return {ok: true}; }
@@ -456,7 +479,11 @@ export async function localApi(path, body) {
       else if (!db.links.some(l => l.profile === body.profile && l.student === body.student)) db.links.push({profile: body.profile, student: body.student});
       saveDb(db); return {ok: true};
     }
-    if (op === 'assign') { if (!db.staff_students.some(x => x.teacher === body.teacher && x.student === body.student)) db.staff_students.push({teacher: body.teacher, student: body.student}); saveDb(db); return {ok: true}; }
+    if (op === 'assign') {
+      if (body.remove) db.staff_students = db.staff_students.filter(x => !(x.teacher === body.teacher && x.student === body.student));
+      else if (!db.staff_students.some(x => x.teacher === body.teacher && x.student === body.student)) db.staff_students.push({teacher: body.teacher, student: body.student});
+      saveDb(db); return {ok: true};
+    }
   }
   return {ok: true};
 }
