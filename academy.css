@@ -206,7 +206,7 @@ body:not(.visitor) main{width:min(1200px,90%);padding:34px 0 72px;min-height:72v
 }
 .stage p{
   font-size:clamp(15.5px,1.15vw,18.5px);line-height:1.65;
-  color:rgba(248,240,231,.88);max-width:46ch;font-weight:400;
+  color:rgba(248,240,231,.88);max-width:60ch;font-weight:400;
 }
 .stage-actions{display:flex;align-items:center;gap:26px;margin-top:34px;flex-wrap:wrap}
 .brass-button{

@@ -83,14 +83,14 @@ const THEMES={
   name:'18 Mart · Çanakkale',
   cat:'ozel',
   badge:'Özel Gün',
-  desc:'Şehitler Abidesi & Boğaz günbatımı silueti',
+  desc:'Atatürk & Şehitler Abidesi, Boğaz günbatımı',
   bgTop:'#3b0a12',bgMid:'#22060b',bgBot:'#100306',
-  baseArt:'social-bg-18mart.jpg',baseArtAlpha:.90,frameInset:46,
-  glow:'rgba(230,180,120,.14)',
+  baseArt:'social-bg-18mart.jpg',baseArtAlpha:1,artLift:250,frameInset:46,
+  glow:'rgba(230,180,120,.16)',
   gold1:'#c99c5b',gold2:'#f6e2b8',gold3:'#9a7137',
   frameAlpha:.54,
-  text:'#fffaf2',muted:'rgba(248,236,224,.88)',eyebrow:'#f2d7a4',
-  cardBg:'rgba(22,5,9,.68)',cardBorder:'rgba(238,208,158,.36)',
+  text:'#fffaf2',muted:'rgba(252,242,230,.92)',eyebrow:'#f6ddb0',
+  cardBg:'rgba(18,4,8,.76)',cardBorder:'rgba(242,212,162,.42)',
   ctaBg1:'#f0d49f',ctaBg2:'#c69955',ctaText:'#22060b',
   watermark:'logo-light.webp',crest:'logo-crest.webp',lightMode:false
  },
@@ -100,12 +100,12 @@ const THEMES={
   badge:'Özel Gün',
   desc:'Gece sisinde cami silueti, hilal & altın kemer',
   bgTop:'#0d1a2e',bgMid:'#091222',bgBot:'#050b15',
-  baseArt:'social-bg-bayram.jpg',baseArtAlpha:.94,frameInset:48,
-  glow:'rgba(238,200,126,.20)',
+  baseArt:'social-bg-bayram.jpg',baseArtAlpha:1,frameInset:48,
+  glow:'rgba(238,200,126,.22)',
   gold1:'#cfa460',gold2:'#fae8c2',gold3:'#a27a3b',
   frameAlpha:.56,
-  text:'#fffbf2',muted:'rgba(236,240,248,.86)',eyebrow:'#f4dba6',
-  cardBg:'rgba(9,18,34,.70)',cardBorder:'rgba(236,210,156,.34)',
+  text:'#fffbf2',muted:'rgba(238,242,250,.90)',eyebrow:'#f6dfa8',
+  cardBg:'rgba(9,18,34,.76)',cardBorder:'rgba(236,210,156,.38)',
   ctaBg1:'#f3d8a3',ctaBg2:'#cfa25d',ctaText:'#0d1829',
   watermark:'logo-light.webp',crest:'logo-crest.webp',lightMode:false
  },
@@ -158,14 +158,14 @@ const THEMES={
   name:'10 Kasım · Anıtkabir',
   cat:'ozel',
   badge:'Özel Gün',
-  desc:'Sisli Anıtkabir sütunları & dingin anma ışığı',
+  desc:'Atatürk & sisli Anıtkabir sütunları, anma ışığı',
   bgTop:'#0a0a0c',bgMid:'#0e0e11',bgBot:'#050507',
-  baseArt:'social-bg-10kasim.jpg',baseArtAlpha:.92,frameInset:46,
-  glow:'rgba(220,206,178,.12)',
+  baseArt:'social-bg-10kasim.jpg',baseArtAlpha:1,artLift:240,frameInset:46,
+  glow:'rgba(220,206,178,.14)',
   gold1:'#a69a84',gold2:'#e5dcc9',gold3:'#7b7262',
-  frameAlpha:.46,
-  text:'#f8f6f2',muted:'rgba(232,228,220,.86)',eyebrow:'#dcd2be',
-  cardBg:'rgba(12,12,15,.72)',cardBorder:'rgba(218,208,188,.32)',
+  frameAlpha:.48,
+  text:'#f8f6f2',muted:'rgba(238,234,226,.92)',eyebrow:'#e6dcc6',
+  cardBg:'rgba(10,10,13,.80)',cardBorder:'rgba(222,212,192,.36)',
   ctaBg1:'#dfd5c1',ctaBg2:'#b5aa95',ctaText:'#111114',
   watermark:'logo-light.webp',crest:'logo-crest.webp',lightMode:false
  },
@@ -419,7 +419,7 @@ const QUICK_TEMPLATES=[
  {
   id:'ozel-18mart',label:'18 Mart Çanakkale Zaferi',group:'Özel Gün',
   data:{
-   theme:'canakkale',format:'story',motif:'✦',frameStyle:'classic',textScale:'normal',ctaStyle:'outline',showCrest:true,bgScene:'none',bgIntensity:82,photoPlacement:'backdrop',
+   theme:'canakkale',format:'story',motif:'✦',frameStyle:'classic',textScale:'normal',ctaStyle:'outline',showCrest:true,bgScene:'none',bgIntensity:92,photoPlacement:'hero',
    eyebrow:'18 MART · ÇANAKKALE GEÇİLMEZ',
    title:'18 Mart Çanakkale Zaferi\nve Şehitleri Anma Günü',
    subtitle:'Başta Gazi Mustafa Kemal Atatürk olmak üzere, vatanımız uğruna canlarını feda eden tüm aziz şehitlerimizi saygı, rahmet ve minnetle anıyoruz.',
@@ -429,13 +429,13 @@ const QUICK_TEMPLATES=[
    meta3Label:'',meta3Value:'',
    cta:'Saygı, Rahmet ve Minnetle Anıyoruz',
    handle:'@caniksanatakademi',
-   photoPreset:'none',photoOpacity:44
+   photoPreset:'ataturk-18mart.jpg',photoOpacity:56
   }
  },
  {
   id:'ozel-23nisan',label:'23 Nisan Çocuk Bayramı',group:'Özel Gün',
   data:{
-   theme:'cocuk',format:'story',motif:'♪',frameStyle:'minimal',textScale:'normal',ctaStyle:'filled',showCrest:true,bgScene:'senlik',bgIntensity:88,photoPlacement:'backdrop',
+   theme:'cocuk',format:'story',motif:'♪',frameStyle:'minimal',textScale:'normal',ctaStyle:'filled',showCrest:true,bgScene:'senlik',bgIntensity:92,photoPlacement:'hero',
    eyebrow:'23 NİSAN · EGEMENLİK VE ÇOCUK BAYRAMI',
    title:'23 Nisan Ulusal Egemenlik\nve Çocuk Bayramı Kutlu Olsun',
    subtitle:'Sanatla büyüyen, hayal kuran, çalan, söyleyen ve çizen tüm çocuklarımızın 23 Nisan Bayramı’nı coşkuyla kutluyoruz.',
@@ -445,13 +445,13 @@ const QUICK_TEMPLATES=[
    meta3Label:'',meta3Value:'',
    cta:'Tüm Çocuklarımızın Bayramı Kutlu Olsun',
    handle:'@caniksanatakademi',
-   photoPreset:'none',photoOpacity:44
+   photoPreset:'ataturk-23nisan.jpg',photoOpacity:56
   }
  },
  {
   id:'ozel-1mayis',label:'1 Mayıs Emek ve Dayanışma',group:'Özel Gün',
   data:{
-   theme:'emek',format:'story',motif:'❖',frameStyle:'minimal',textScale:'normal',ctaStyle:'filled',showCrest:true,bgScene:'none',bgIntensity:88,photoPlacement:'backdrop',
+   theme:'emek',format:'story',motif:'❖',frameStyle:'minimal',textScale:'normal',ctaStyle:'filled',showCrest:true,bgScene:'none',bgIntensity:90,photoPlacement:'backdrop',
    eyebrow:'1 MAYIS · EMEK VE DAYANIŞMA GÜNÜ',
    title:'1 Mayıs Emek ve\nDayanışma Günü Kutlu Olsun',
    subtitle:'Alın teriyle, üretimle, zanaatla ve sanatla hayatı güzelleştiren tüm emekçilerin 1 Mayıs Emek ve Dayanışma Günü kutlu olsun.',
@@ -467,7 +467,7 @@ const QUICK_TEMPLATES=[
  {
   id:'ozel-19mayis',label:'19 Mayıs Atatürk’ü Anma',group:'Özel Gün',
   data:{
-   theme:'cumhuriyet',format:'story',motif:'✦',frameStyle:'classic',textScale:'normal',ctaStyle:'filled',showCrest:true,bgScene:'vapur',bgIntensity:86,photoPlacement:'backdrop',
+   theme:'cumhuriyet',format:'story',motif:'✦',frameStyle:'classic',textScale:'normal',ctaStyle:'filled',showCrest:true,bgScene:'vapur',bgIntensity:92,photoPlacement:'hero',
    eyebrow:'19 MAYIS · GENÇLİK VE SPOR BAYRAMI',
    title:'19 Mayıs Atatürk’ü Anma,\nGençlik ve Spor Bayramı',
    subtitle:'Samsun’da yakılan bağımsızlık meşalesinin gururuyla; sanatla ve kültürle geleceği aydınlatan gençlerimizin 19 Mayıs Bayramı kutlu olsun!',
@@ -477,13 +477,13 @@ const QUICK_TEMPLATES=[
    meta3Label:'',meta3Value:'',
    cta:'19 Mayıs Bayramımız Kutlu Olsun',
    handle:'@caniksanatakademi',
-   photoPreset:'none',photoOpacity:44
+   photoPreset:'ataturk-19mayis.jpg',photoOpacity:56
   }
  },
  {
   id:'ozel-15temmuz',label:'15 Temmuz Millî Birlik',group:'Özel Gün',
   data:{
-   theme:'cumhuriyet',format:'story',motif:'✦',frameStyle:'classic',textScale:'normal',ctaStyle:'outline',showCrest:true,bgScene:'kopru',bgIntensity:84,photoPlacement:'backdrop',
+   theme:'cumhuriyet',format:'story',motif:'✦',frameStyle:'classic',textScale:'normal',ctaStyle:'outline',showCrest:true,bgScene:'kopru',bgIntensity:94,photoPlacement:'backdrop',
    eyebrow:'15 TEMMUZ · DEMOKRASİ VE MİLLÎ BİRLİK',
    title:'15 Temmuz Demokrasi ve\nMillî Birlik Günü',
    subtitle:'Millî irademize ve bağımsızlığımıza sahip çıkan aziz şehitlerimizi rahmetle, kahraman gazilerimizi şükran ve minnetle anıyoruz.',
@@ -499,7 +499,7 @@ const QUICK_TEMPLATES=[
  {
   id:'ozel-30agustos',label:'30 Ağustos Zafer Bayramı',group:'Özel Gün',
   data:{
-   theme:'cumhuriyet',format:'story',motif:'✦',frameStyle:'classic',textScale:'normal',ctaStyle:'filled',showCrest:true,bgScene:'ayyildiz',bgIntensity:86,photoPlacement:'backdrop',
+   theme:'cumhuriyet',format:'story',motif:'✦',frameStyle:'classic',textScale:'normal',ctaStyle:'filled',showCrest:true,bgScene:'ayyildiz',bgIntensity:92,photoPlacement:'hero',
    eyebrow:'30 AĞUSTOS · BÜYÜK ZAFER',
    title:'30 Ağustos Zafer\nBayramımız Kutlu Olsun',
    subtitle:'Başkomutan Gazi Mustafa Kemal Atatürk ve İstiklal Mücadelemizin kahramanlarını saygı ve minnetle anıyor, 30 Ağustos Zafer Bayramı’nı gururla kutluyoruz.',
@@ -509,13 +509,13 @@ const QUICK_TEMPLATES=[
    meta3Label:'',meta3Value:'',
    cta:'30 Ağustos Zafer Bayramımız Kutlu Olsun',
    handle:'@caniksanatakademi',
-   photoPreset:'none',photoOpacity:44
+   photoPreset:'ataturk-30agustos.jpg',photoOpacity:56
   }
  },
  {
   id:'ozel-29ekim',label:'29 Ekim Cumhuriyet Bayramı',group:'Özel Gün',
   data:{
-   theme:'cumhuriyet',format:'story',motif:'✦',frameStyle:'classic',textScale:'normal',ctaStyle:'filled',showCrest:true,bgScene:'ayyildiz',bgIntensity:86,photoPlacement:'backdrop',
+   theme:'cumhuriyet',format:'story',motif:'✦',frameStyle:'classic',textScale:'normal',ctaStyle:'filled',showCrest:true,bgScene:'ayyildiz',bgIntensity:92,photoPlacement:'hero',
    eyebrow:'29 EKİM · YAŞASIN CUMHURİYET',
    title:'29 Ekim Cumhuriyet\nBayramımız Kutlu Olsun',
    subtitle:'“Sanatsız kalan bir milletin hayat damarlarından biri kopmuş demektir.” Cumhuriyetimizin ışığında, sanatla nice yüzyıllara!',
@@ -525,13 +525,13 @@ const QUICK_TEMPLATES=[
    meta3Label:'',meta3Value:'',
    cta:'Cumhuriyet Bayramımız Kutlu Olsun',
    handle:'@caniksanatakademi',
-   photoPreset:'none',photoOpacity:44
+   photoPreset:'ataturk-10kasim.jpg',photoOpacity:56
   }
  },
  {
   id:'ozel-10kasim',label:'10 Kasım Atatürk’ü Anma',group:'Özel Gün',
   data:{
-   theme:'onkasim',format:'story',motif:'✦',frameStyle:'classic',textScale:'normal',ctaStyle:'outline',showCrest:true,bgScene:'none',bgIntensity:80,photoPlacement:'backdrop',
+   theme:'onkasim',format:'story',motif:'✦',frameStyle:'classic',textScale:'normal',ctaStyle:'outline',showCrest:true,bgScene:'none',bgIntensity:92,photoPlacement:'hero',
    eyebrow:'10 KASIM · 1881 – 193∞',
    title:'Gazi Mustafa Kemal\nAtatürk’ü Saygıyla Anıyoruz',
    subtitle:'Cumhuriyetimizin kurucusu, Başöğretmenimiz Gazi Mustafa Kemal Atatürk’ü ebediyete irtihalinin yıl dönümünde derin saygı, özlem ve minnetle anıyoruz.',
@@ -541,23 +541,23 @@ const QUICK_TEMPLATES=[
    meta3Label:'',meta3Value:'',
    cta:'Saygı, Sevgi ve Özlemle Anıyoruz',
    handle:'@caniksanatakademi',
-   photoPreset:'none',photoOpacity:44
+   photoPreset:'ataturk-29ekim.jpg',photoOpacity:56
   }
  },
  {
   id:'ozel-ogretmenler',label:'24 Kasım Öğretmenler Günü',group:'Özel Gün',
   data:{
-   theme:'bordo',format:'story',motif:'♪',frameStyle:'classic',textScale:'normal',ctaStyle:'filled',showCrest:true,
+   theme:'bordo',format:'story',motif:'♪',frameStyle:'classic',textScale:'normal',ctaStyle:'filled',showCrest:true,bgScene:'none',bgIntensity:92,photoPlacement:'hero',
    eyebrow:'24 KASIM · ÖĞRETMENLER GÜNÜ',
    title:'24 Kasım Öğretmenler\nGünü Kutlu Olsun',
-   subtitle:'Sabırla, sevgiyle ve sanatın inceliğiyle geleceğimizi şekillendiren tüm kıymetli öğretmenlerimizin günü kutlu olsun.',
+   subtitle:'Başöğretmen Gazi Mustafa Kemal Atatürk’ün izinde; sabırla, sevgiyle ve sanatın inceliğiyle geleceğimizi şekillendiren tüm öğretmenlerimizin günü kutlu olsun.',
    signature:'Başöğretmen Mustafa Kemal Atatürk’ün İzinde',
    meta1Label:'',meta1Value:'',
    meta2Label:'24 KASIM',meta2Value:'Saygı ve Minnetle',
    meta3Label:'',meta3Value:'',
    cta:'Tüm Öğretmenlerimizin Günü Kutlu Olsun',
    handle:'@caniksanatakademi',
-   photoPreset:'none',photoOpacity:44
+   photoPreset:'ataturk-24kasim.jpg',photoOpacity:56
   }
  }
 ];
@@ -633,12 +633,70 @@ function roundRect(ctx,x,y,w,h,r){
  ctx.closePath();
 }
 
-function drawCoverImage(ctx,img,x,y,w,h){
+function drawCoverImage(ctx,img,x,y,w,h,focusY=.5){
  const ir=img.width/img.height,tr=w/h;
  let sx=0,sy=0,sw=img.width,sh=img.height;
  if(ir>tr){sw=img.height*tr;sx=(img.width-sw)/2}
- else{sh=img.width/tr;sy=(img.height-sh)/2}
+ else{sh=img.width/tr;sy=(img.height-sh)*focusY}
  ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);
+}
+
+function drawHeroStagePhoto(ctx,img,x,y,w,h,theme,intensity,presetName){
+ const off=document.createElement('canvas');
+ off.width=Math.round(w);off.height=Math.round(h);
+ const og=off.getContext('2d');
+ const widePhoto=/30agustos|23nisan|24kasim|prova|piano/i.test(presetName||'');
+ const focusY=widePhoto?.28:.15;
+
+ og.save();
+ og.filter=theme.lightMode
+  ?'sepia(24%) contrast(106%) brightness(102%)'
+  :'grayscale(18%) sepia(26%) contrast(112%) brightness(104%)';
+ drawCoverImage(og,img,0,0,off.width,off.height,focusY);
+ og.restore();
+
+ // Warm archival museum color harmony tint
+ og.save();
+ og.globalCompositeOperation='multiply';
+ og.fillStyle=theme.lightMode?'rgba(248,238,224,.94)':'rgba(246,226,196,.92)';
+ og.fillRect(0,0,off.width,off.height);
+ og.restore();
+
+ // Soft feathered oval/edge alpha mask so the portrait melts naturally into the canvas
+ og.save();
+ og.globalCompositeOperation='destination-in';
+ const vMask=og.createLinearGradient(0,0,0,off.height);
+ vMask.addColorStop(0,'rgba(0,0,0,0)');
+ vMask.addColorStop(.12,'rgba(0,0,0,.88)');
+ vMask.addColorStop(.26,'rgba(0,0,0,1)');
+ vMask.addColorStop(.76,'rgba(0,0,0,1)');
+ vMask.addColorStop(.92,'rgba(0,0,0,.45)');
+ vMask.addColorStop(1,'rgba(0,0,0,0)');
+ og.fillStyle=vMask;
+ og.fillRect(0,0,off.width,off.height);
+
+ const hMask=og.createLinearGradient(0,0,off.width,0);
+ hMask.addColorStop(0,'rgba(0,0,0,0)');
+ hMask.addColorStop(.14,'rgba(0,0,0,.92)');
+ hMask.addColorStop(.28,'rgba(0,0,0,1)');
+ hMask.addColorStop(.72,'rgba(0,0,0,1)');
+ hMask.addColorStop(.86,'rgba(0,0,0,.92)');
+ hMask.addColorStop(1,'rgba(0,0,0,0)');
+ og.fillStyle=hMask;
+ og.fillRect(0,0,off.width,off.height);
+ og.restore();
+
+ // Subtle golden atmospheric halo behind the portrait
+ ctx.save();
+ const halo=ctx.createRadialGradient(x+w/2,y+h*.46,40,x+w/2,y+h*.48,Math.max(w,h)*.58);
+ halo.addColorStop(0,theme.lightMode?'rgba(204,158,92,.14)':'rgba(236,204,142,.22)');
+ halo.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.fillStyle=halo;
+ ctx.fillRect(x-60,y-40,w+120,h+80);
+
+ ctx.globalAlpha=Math.max(.26,Math.min(.98,.22+intensity*.76));
+ ctx.drawImage(off,x,y,w,h);
+ ctx.restore();
 }
 
 function wrapLines(ctx,text,maxWidth,maxLines){
@@ -734,115 +792,106 @@ function drawThematicScene(ctx,scene,W,H,theme,intensity){
   drawFiveStar(og,405,280,68,26,-Math.PI/2-.22);
   og.fill();
 
-  ctx.globalAlpha=.11*k;
-  ctx.shadowColor='rgba(255,228,170,.65)';
-  ctx.shadowBlur=38;
+  ctx.globalAlpha=.22*k;
+  ctx.shadowColor='rgba(255,228,170,.75)';
+  ctx.shadowBlur=42;
   ctx.drawImage(off,cx-280,cy-280);
  }else if(scene==='vapur'){
-  // 19 Mayıs — Samsun Karadeniz dawn rays & Bandırma Vapuru horizon silhouette
-  const hy=H*.845;
-  const dawn=ctx.createRadialGradient(W*.52,hy,20,W*.52,hy,W*.62);
-  dawn.addColorStop(0,`rgba(250,210,136,${(.22*k).toFixed(3)})`);
-  dawn.addColorStop(.55,`rgba(198,120,74,${(.08*k).toFixed(3)})`);
+  // 19 Mayıs — Samsun Karadeniz dawn rays & Bandırma Vapuru horizon silhouette (lifted above bottom bar)
+  const hy=H*.725;
+  const dawn=ctx.createRadialGradient(W*.50,hy,20,W*.50,hy,W*.65);
+  dawn.addColorStop(0,`rgba(252,216,144,${(.36*k).toFixed(3)})`);
+  dawn.addColorStop(.55,`rgba(210,128,76,${(.14*k).toFixed(3)})`);
   dawn.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=dawn;ctx.fillRect(0,hy-W*.55,W,W*.75);
+  ctx.fillStyle=dawn;ctx.fillRect(0,hy-W*.55,W,W*.80);
 
   // Subtle dawn sunbeams
-  ctx.globalAlpha=.06*k;
+  ctx.globalAlpha=.10*k;
   ctx.fillStyle='#fae0a8';
   for(let i=-4;i<=4;i++){
    const ang=-Math.PI/2+i*.19;
    ctx.beginPath();
-   ctx.moveTo(W*.52,hy);
-   ctx.lineTo(W*.52+Math.cos(ang-.035)*740,hy+Math.sin(ang-.035)*740);
-   ctx.lineTo(W*.52+Math.cos(ang+.035)*740,hy+Math.sin(ang+.035)*740);
+   ctx.moveTo(W*.50,hy);
+   ctx.lineTo(W*.50+Math.cos(ang-.035)*740,hy+Math.sin(ang-.035)*740);
+   ctx.lineTo(W*.50+Math.cos(ang+.035)*740,hy+Math.sin(ang+.035)*740);
    ctx.closePath();ctx.fill();
   }
 
   // Calm sea horizon & shimmer lines
-  ctx.globalAlpha=.22*k;
+  ctx.globalAlpha=.30*k;
   const sea=ctx.createLinearGradient(0,hy,0,H);
-  sea.addColorStop(0,'rgba(12,4,8,.55)');
+  sea.addColorStop(0,'rgba(14,4,8,.42)');
   sea.addColorStop(1,'rgba(8,2,5,.88)');
   ctx.fillStyle=sea;ctx.fillRect(0,hy,W,H-hy);
-  ctx.strokeStyle='rgba(248,220,165,.34)';
-  ctx.lineWidth=1.5;
-  for(let r=0;r<12;r++){
+  ctx.strokeStyle='rgba(250,224,170,.48)';
+  ctx.lineWidth=1.8;
+  for(let r=0;r<10;r++){
    const ry=hy+14+r*18;
-   const rw=260-r*14+(r%2)*28;
-   ctx.beginPath();ctx.moveTo(W*.52-rw/2,ry);ctx.lineTo(W*.52+rw/2,ry);ctx.stroke();
+   const rw=300-r*18+(r%2)*32;
+   ctx.beginPath();ctx.moveTo(W*.50-rw/2,ry);ctx.lineTo(W*.50+rw/2,ry);ctx.stroke();
   }
 
-  // Bandırma Vapuru delicate silhouette
+  // Bandırma Vapuru dignified silhouette
   ctx.save();
-  ctx.translate(W*.52,hy+2);
-  ctx.globalAlpha=.28*k;
-  ctx.fillStyle='#140509';
-  ctx.strokeStyle='rgba(245,216,158,.45)';
-  ctx.lineWidth=1.8;
-  // Hull
+  ctx.translate(W*.50,hy+2);
+  ctx.globalAlpha=.46*k;
+  ctx.fillStyle='#16050a';
+  ctx.strokeStyle='rgba(248,220,164,.68)';
+  ctx.lineWidth=2.1;
   ctx.beginPath();
-  ctx.moveTo(-195,-14);ctx.lineTo(185,-14);ctx.lineTo(164,8);ctx.lineTo(-175,8);ctx.closePath();
+  ctx.moveTo(-215,-16);ctx.lineTo(205,-16);ctx.lineTo(182,8);ctx.lineTo(-194,8);ctx.closePath();
   ctx.fill();ctx.stroke();
-  // Deck & cabins
-  ctx.fillRect(-118,-36,222,22);ctx.strokeRect(-118,-36,222,22);
-  ctx.fillRect(-66,-54,112,18);ctx.strokeRect(-66,-54,112,18);
-  // Iconic tall slender funnel
-  ctx.beginPath();ctx.moveTo(-14,-54);ctx.lineTo(-4,-118);ctx.lineTo(14,-118);ctx.lineTo(22,-54);ctx.closePath();
+  ctx.fillRect(-130,-40,246,24);ctx.strokeRect(-130,-40,246,24);
+  ctx.fillRect(-74,-60,126,20);ctx.strokeRect(-74,-60,126,20);
+  ctx.beginPath();ctx.moveTo(-16,-60);ctx.lineTo(-4,-130);ctx.lineTo(16,-130);ctx.lineTo(26,-60);ctx.closePath();
   ctx.fill();ctx.stroke();
-  // Fore & aft masts
   ctx.beginPath();
-  ctx.moveTo(-136,-14);ctx.lineTo(-132,-128);
-  ctx.moveTo(126,-14);ctx.lineTo(122,-112);
+  ctx.moveTo(-150,-16);ctx.lineTo(-145,-140);
+  ctx.moveTo(140,-16);ctx.lineTo(135,-124);
   ctx.stroke();
-  // Whisper-soft smoke plume
-  ctx.globalAlpha=.10*k;
-  ctx.fillStyle='#f6dfb0';
+  ctx.globalAlpha=.16*k;
+  ctx.fillStyle='#f8e2b4';
   for(let s=0;s<6;s++){
-   ctx.beginPath();ctx.arc(-8-s*26,-132-s*11,16+s*9,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();ctx.arc(-8-s*28,-144-s*12,18+s*10,0,Math.PI*2);ctx.fill();
   }
   ctx.restore();
  }else if(scene==='kopru'){
-  // 15 Temmuz — Soft illuminated Bosphorus suspension bridge silhouette along lower horizon
-  const hy=H*.84;
-  const glow=ctx.createLinearGradient(0,hy-160,0,H);
+  // 15 Temmuz — Illuminated Bosphorus suspension bridge silhouette lifted clearly above bottom bar
+  const hy=H*.72;
+  const glow=ctx.createLinearGradient(0,hy-200,0,H);
   glow.addColorStop(0,'rgba(220,64,78,0)');
-  glow.addColorStop(.5,`rgba(220,76,84,${(.16*k).toFixed(3)})`);
-  glow.addColorStop(1,'rgba(12,3,7,.72)');
-  ctx.fillStyle=glow;ctx.fillRect(0,hy-160,W,H-hy+160);
+  glow.addColorStop(.45,`rgba(235,84,92,${(.26*k).toFixed(3)})`);
+  glow.addColorStop(1,'rgba(12,3,7,.78)');
+  ctx.fillStyle=glow;ctx.fillRect(0,hy-200,W,H-hy+200);
 
-  const deckY=hy-18;
-  const t1=W*.26,t2=W*.74,topY=hy-195;
-  ctx.strokeStyle=`rgba(248,214,162,${(.26*k).toFixed(3)})`;
-  ctx.lineWidth=3;
-  // Bridge towers
+  const deckY=hy-20;
+  const t1=W*.24,t2=W*.76,topY=hy-225;
+  ctx.strokeStyle=`rgba(252,222,172,${(.48*k).toFixed(3)})`;
+  ctx.lineWidth=3.6;
   for(const tx of [t1,t2]){
    ctx.beginPath();
-   ctx.moveTo(tx-11,hy+20);ctx.lineTo(tx-7,topY);
-   ctx.moveTo(tx+11,hy+20);ctx.lineTo(tx+7,topY);
-   ctx.moveTo(tx-8,topY+28);ctx.lineTo(tx+8,topY+28);
-   ctx.moveTo(tx-9,topY+76);ctx.lineTo(tx+9,topY+76);
+   ctx.moveTo(tx-13,hy+24);ctx.lineTo(tx-8,topY);
+   ctx.moveTo(tx+13,hy+24);ctx.lineTo(tx+8,topY);
+   ctx.moveTo(tx-9,topY+32);ctx.lineTo(tx+9,topY+32);
+   ctx.moveTo(tx-10,topY+88);ctx.lineTo(tx+10,topY+88);
    ctx.stroke();
   }
-  // Deck & main suspension cables
-  ctx.lineWidth=2.6;
+  ctx.lineWidth=3.2;
   ctx.beginPath();ctx.moveTo(0,deckY);ctx.lineTo(W,deckY);ctx.stroke();
-  ctx.lineWidth=2;
+  ctx.lineWidth=2.4;
   ctx.beginPath();
-  ctx.moveTo(0,deckY-6);ctx.quadraticCurveTo(t1*.52,deckY-24,t1,topY+6);
-  ctx.quadraticCurveTo(W*.5,deckY-8,t2,topY+6);
-  ctx.quadraticCurveTo(t2+(W-t2)*.48,deckY-24,W,deckY-6);
+  ctx.moveTo(0,deckY-6);ctx.quadraticCurveTo(t1*.52,deckY-28,t1,topY+6);
+  ctx.quadraticCurveTo(W*.5,deckY-10,t2,topY+6);
+  ctx.quadraticCurveTo(t2+(W-t2)*.48,deckY-28,W,deckY-6);
   ctx.stroke();
-  // Vertical hangers + subtle deck lights
-  ctx.lineWidth=1;
-  ctx.strokeStyle=`rgba(248,214,162,${(.14*k).toFixed(3)})`;
-  for(let x=40;x<W-30;x+=28){
-   ctx.beginPath();ctx.moveTo(x,deckY);ctx.lineTo(x,deckY-36);ctx.stroke();
-   ctx.fillStyle=`rgba(255,210,145,${(.28*k).toFixed(3)})`;
-   ctx.beginPath();ctx.arc(x,deckY,2.2,0,Math.PI*2);ctx.fill();
-   // Soft vertical water reflection
-   ctx.fillStyle=`rgba(255,150,120,${(.10*k).toFixed(3)})`;
-   ctx.fillRect(x-1,hy+8,2,18+(x%40));
+  ctx.lineWidth=1.2;
+  ctx.strokeStyle=`rgba(250,218,168,${(.26*k).toFixed(3)})`;
+  for(let x=36;x<W-26;x+=24){
+   ctx.beginPath();ctx.moveTo(x,deckY);ctx.lineTo(x,deckY-42);ctx.stroke();
+   ctx.fillStyle=`rgba(255,218,154,${(.52*k).toFixed(3)})`;
+   ctx.beginPath();ctx.arc(x,deckY,2.8,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=`rgba(255,156,126,${(.22*k).toFixed(3)})`;
+   ctx.fillRect(x-1.2,hy+10,2.4,28+(x%46));
   }
  }else if(scene==='senlik'){
   // 23 Nisan — Airy translucent watercolor balloons & floating notes in outer margins
@@ -931,20 +980,33 @@ export async function renderStoryCanvas(canvas,opts={showGuides:false}){
  ctx.fillStyle=bg;
  ctx.fillRect(0,0,W,H);
 
- // Bespoke Conservatory / Fine-Art / Special-Day Artwork Layer (scaled by bgIntensity)
- const bgLevel=Math.max(.15,Math.min(1,Number(formState.bgIntensity??85)/100));
+ // Bespoke Conservatory / Fine-Art / Special-Day Artwork Layer (lifted higher when monument sits at bottom!)
+ const bgLevel=Math.max(.15,Math.min(1,Number(formState.bgIntensity??88)/100));
+ const isHeroStage=!!(photoImg&&!theme.fullBleed&&formState.photoPlacement==='hero');
  const isBackdropPhoto=!!(photoImg&&(theme.fullBleed||formState.photoPlacement==='backdrop'));
  if(baseArtImg&&!isBackdropPhoto){
+  const lift=theme.artLift?(isStory?theme.artLift:Math.round(theme.artLift*.52)):0;
   ctx.save();
-  ctx.globalAlpha=(theme.baseArtAlpha??.90)*bgLevel;
-  drawCoverImage(ctx,baseArtImg,0,0,W,H);
+  ctx.globalAlpha=(theme.baseArtAlpha??.94)*bgLevel;
+  if(lift>0){
+   // Lift monument / mosque horizon UP above the bottom CTA & info box so it stands clearly visible!
+   drawCoverImage(ctx,baseArtImg,0,-lift,W,H,.5);
+   const footFade=ctx.createLinearGradient(0,H-lift-90,0,H-lift+30);
+   footFade.addColorStop(0,'rgba(0,0,0,0)');
+   footFade.addColorStop(1,theme.bgBot);
+   ctx.fillStyle=footFade;
+   ctx.fillRect(0,H-lift-90,W,lift+120);
+  }else{
+   drawCoverImage(ctx,baseArtImg,0,0,W,H,.5);
+  }
   ctx.restore();
   if(!theme.lightMode){
+   // Very light veil so monuments & atmosphere stay clearly visible while keeping text crisp
    const veil=ctx.createLinearGradient(0,0,0,H);
-   veil.addColorStop(0,'rgba(12,6,10,.30)');
-   veil.addColorStop(.48,'rgba(12,6,10,.38)');
-   veil.addColorStop(.82,'rgba(10,5,8,.34)');
-   veil.addColorStop(1,'rgba(8,4,7,.52)');
+   veil.addColorStop(0,'rgba(10,4,8,.16)');
+   veil.addColorStop(.50,'rgba(10,4,8,.22)');
+   veil.addColorStop(.82,'rgba(10,4,8,.14)');
+   veil.addColorStop(1,'rgba(8,3,6,.44)');
    ctx.fillStyle=veil;
    ctx.fillRect(0,0,W,H);
   }else if(theme.softCenterScrim){
@@ -1060,14 +1122,14 @@ export async function renderStoryCanvas(canvas,opts={showGuides:false}){
  }
 
  // Layout coordinates (respecting Instagram Story safe zones!)
- const topStart=isSquare?78:compact?106:182;
+ const topStart=isSquare?74:compact?98:(isHeroStage?152:182);
  const bottomLimit=isSquare?H-82:compact?H-104:H-168;
  let y=topStart;
 
  // 3. Top Conservatory Crest & Brand Lockup
  const showCrest=formState.showCrest!==false;
  if(showCrest&&crestImg){
-  const crestSize=isSquare?96:compact?114:140;
+  const crestSize=isSquare?88:compact?104:(isHeroStage?114:140);
   ctx.save();
   ctx.beginPath();
   ctx.arc(W/2,y+crestSize/2,crestSize/2+9,0,Math.PI*2);
@@ -1077,7 +1139,7 @@ export async function renderStoryCanvas(canvas,opts={showGuides:false}){
   ctx.stroke();
   ctx.restore();
   ctx.drawImage(crestImg,W/2-crestSize/2,y,crestSize,crestSize);
-  y+=crestSize+(isSquare?26:compact?32:40);
+  y+=crestSize+(isSquare?24:compact?28:isHeroStage?30:40);
  }else{
   y+=isSquare?16:22;
  }
@@ -1085,13 +1147,13 @@ export async function renderStoryCanvas(canvas,opts={showGuides:false}){
  ctx.fillStyle=theme.eyebrow;
  ctx.font=`600 ${isSquare?20:22}px "Segoe UI", Arial, sans-serif`;
  drawTrackedText(ctx,'CANİK SANAT AKADEMİ',W/2,y,8.5);
- y+=isSquare?26:30;
+ y+=isSquare?24:28;
  ctx.fillStyle=theme.muted;
  ctx.font=`500 ${isSquare?15:17}px "Segoe UI", Arial, sans-serif`;
  drawTrackedText(ctx,'HASKÖY · CANİK · SAMSUN',W/2,y,5.5);
 
  // Top subtle ornament divider
- y+=isSquare?24:compact?30:42;
+ y+=isSquare?22:compact?26:isHeroStage?26:42;
  ctx.save();
  ctx.strokeStyle=gold;
  ctx.globalAlpha=.46;
@@ -1105,7 +1167,7 @@ export async function renderStoryCanvas(canvas,opts={showGuides:false}){
  ctx.restore();
 
  // 4. Reserve Bottom Block First (handle -> rule -> CTA pill -> 3-col info card)
- const hasFramedPhoto=!!(photoImg&&!isFullBleed);
+ const hasFramedPhoto=!!(photoImg&&!isFullBleed&&!isHeroStage);
  const metas=[
   [formState.meta1Label,formState.meta1Value],
   [formState.meta2Label,formState.meta2Value],
@@ -1130,8 +1192,17 @@ export async function renderStoryCanvas(canvas,opts={showGuides:false}){
 
  const contentMaxBottom=bottomCursor;
 
- // Optional framed photo window
- if(hasFramedPhoto){
+ // Upper-Center Prominent Feathered Portrait Stage (Atatürk & Historical Photos — positioned HIGH & CLEAR above all text!)
+ if(isHeroStage){
+  y+=isSquare?8:compact?12:18;
+  const minTextBudget=isSquare?210:compact?290:430;
+  const desiredH=isSquare?255:compact?370:540;
+  const heroH=Math.max(180,Math.min(desiredH,contentMaxBottom-y-minTextBudget));
+  const heroW=W-148;
+  const heroX=(W-heroW)/2;
+  drawHeroStagePhoto(ctx,photoImg,heroX,y,heroW,heroH,theme,bgLevel,formState.photoPreset);
+  y+=heroH-(isSquare?14:22);
+ }else if(hasFramedPhoto){
   y+=isSquare?18:compact?22:32;
   const minTextBudget=isSquare?220:compact?270:350;
   const maxPhotoH=Math.max(150,Math.min(isSquare?190:compact?240:380,contentMaxBottom-y-minTextBudget));
@@ -1253,7 +1324,9 @@ export async function renderStoryCanvas(canvas,opts={showGuides:false}){
   cy+=pillH+layout.pillGap;
  }
 
- // Draw Hero Serif Headline
+ // Draw Hero Serif Headline (subtle shadow for razor-sharp contrast over lifted monument art)
+ ctx.save();
+ if(!theme.lightMode){ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=18;ctx.shadowOffsetY=4}
  ctx.font=`500 ${layout.tSize}px CanikDisplay, Georgia, serif`;
  ctx.fillStyle=theme.text;
  ctx.textAlign='center';
@@ -1263,6 +1336,7 @@ export async function renderStoryCanvas(canvas,opts={showGuides:false}){
   ctx.fillText(ln,W/2,cy);
   cy+=layout.tLH;
  }
+ ctx.restore();
 
  // Draw Ornament Divider
  let nextY=cy-layout.tLH*.45;
@@ -1595,37 +1669,35 @@ export function renderSocialStudio(panelState){
       </label>
       <label>Fotoğraf yerleşimi
        <select name="photoPlacement" data-sf="photoPlacement">
-        <option value="backdrop" ${(formState.photoPlacement||'backdrop')==='backdrop'?'selected':''}>Silik arka plan fonu (Önerilen)</option>
+        <option value="hero" ${(formState.photoPlacement||'hero')==='hero'?'selected':''}>Üst portre sahnesi (Belirgin · Önerilen)</option>
+        <option value="backdrop" ${formState.photoPlacement==='backdrop'?'selected':''}>Silik tam arka plan fonu</option>
         <option value="framed" ${formState.photoPlacement==='framed'?'selected':''}>Çerçeveli fotoğraf penceresi</option>
        </select>
       </label>
      </div>
-     <label>Arka plan görsel belirginliği (${formState.bgIntensity??85}%)
-      <input type="range" name="bgIntensity" min="15" max="100" data-sf="bgIntensity" value="${e(formState.bgIntensity??85)}">
+     <label>Arka plan / portre belirginliği (${formState.bgIntensity??90}%)
+      <input type="range" name="bgIntensity" min="20" max="100" data-sf="bgIntensity" value="${e(formState.bgIntensity??90)}">
      </label>
      <div class="social-two-col">
-      <label>Hazır arka plan / etkinlik görseli
+      <label>Atatürk portresi / hazır görsel
        <select name="photoPreset" data-sf="photoPreset">
-        <option value="none" ${formState.photoPreset==='none'?'selected':''}>Tema özel fonu (Önerilen)</option>
+        <option value="none" ${formState.photoPreset==='none'?'selected':''}>Yalnızca tema fonu</option>
+        <option value="ataturk-10kasim.jpg" ${formState.photoPreset==='ataturk-10kasim.jpg'?'selected':''}>Atatürk · 29 Ekim Cumhuriyet (1925)</option>
+        <option value="ataturk-30agustos.jpg" ${formState.photoPreset==='ataturk-30agustos.jpg'?'selected':''}>Atatürk · 30 Ağustos Kocatepe (1922)</option>
+        <option value="ataturk-19mayis.jpg" ${formState.photoPreset==='ataturk-19mayis.jpg'?'selected':''}>Atatürk · 19 Mayıs Kalpaklı (1921)</option>
+        <option value="ataturk-18mart.jpg" ${formState.photoPreset==='ataturk-18mart.jpg'?'selected':''}>Atatürk · 18 Mart Çanakkale (1915)</option>
+        <option value="ataturk-23nisan.jpg" ${formState.photoPreset==='ataturk-23nisan.jpg'?'selected':''}>Atatürk · 23 Nisan Çocuklarla</option>
+        <option value="ataturk-24kasim.jpg" ${formState.photoPreset==='ataturk-24kasim.jpg'?'selected':''}>Atatürk · 24 Kasım Başöğretmen (1928)</option>
+        <option value="ataturk-29ekim.jpg" ${formState.photoPreset==='ataturk-29ekim.jpg'?'selected':''}>Atatürk · 10 Kasım Klasik Portre</option>
         <option value="social-bg-18mart.jpg" ${formState.photoPreset==='social-bg-18mart.jpg'?'selected':''}>18 Mart · Çanakkale Şehitler Abidesi</option>
         <option value="social-bg-10kasim.jpg" ${formState.photoPreset==='social-bg-10kasim.jpg'?'selected':''}>10 Kasım · Sisli Anıtkabir</option>
         <option value="social-bg-bayram.jpg" ${formState.photoPreset==='social-bg-bayram.jpg'?'selected':''}>Bayram · Cami Silueti &amp; Hilal</option>
-        <option value="social-bg-cumhuriyet.jpg" ${formState.photoPreset==='social-bg-cumhuriyet.jpg'?'selected':''}>Millî Bayram · Al Kadife &amp; Işık</option>
-        <option value="social-bg-cocuk.jpg" ${formState.photoPreset==='social-bg-cocuk.jpg'?'selected':''}>23 Nisan · Suluboya &amp; Güvercinler</option>
-        <option value="social-bg-yilbasi.jpg" ${formState.photoPreset==='social-bg-yilbasi.jpg'?'selected':''}>Yılbaşı · Kış Galası &amp; Çam</option>
-        <option value="social-bg-8mart.jpg" ${formState.photoPreset==='social-bg-8mart.jpg'?'selected':''}>8 Mart · Mimoza &amp; Mor Çiçekler</option>
-        <option value="social-bg-1mayis.jpg" ${formState.photoPreset==='social-bg-1mayis.jpg'?'selected':''}>1 Mayıs · Defne Dalı &amp; Keten</option>
-        <option value="social-bg-tuval.jpg" ${formState.photoPreset==='social-bg-tuval.jpg'?'selected':''}>Resim · Tuval &amp; Yağlıboya</option>
-        <option value="social-bg-karakalem.jpg" ${formState.photoPreset==='social-bg-karakalem.jpg'?'selected':''}>Resim · Karakalem &amp; Eskiz</option>
-        <option value="social-bg-galeri.jpg" ${formState.photoPreset==='social-bg-galeri.jpg'?'selected':''}>Resim · Galeri Gecesi</option>
-        <option value="social-bg-atolye.jpg" ${formState.photoPreset==='social-bg-atolye.jpg'?'selected':''}>Resim · Suluboya &amp; Altın Varak</option>
-        <option value="social-bg-konservatuvar.jpg" ${formState.photoPreset==='social-bg-konservatuvar.jpg'?'selected':''}>Müzik · Konservatuvar Sahne Işığı</option>
         <option value="prova.webp" ${formState.photoPreset==='prova.webp'?'selected':''}>Sahne · Çello &amp; Piyano</option>
         <option value="piano.jpg" ${formState.photoPreset==='piano.jpg'?'selected':''}>Sahne · Klasik Piyano Tuşları</option>
         <option value="custom" ${formState.photoPreset==='custom'?'selected':''}>Özel fotoğraf yükle…</option>
        </select>
       </label>
-      <label>Kendi fotoğrafını silik fon olarak yükle
+      <label>Kendi fotoğrafını yükle (PNG / JPG / WebP)
        <input type="file" id="csa-photo-file" name="photoFile" accept="image/*">
       </label>
      </div>
