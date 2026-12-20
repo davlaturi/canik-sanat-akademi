@@ -59,16 +59,26 @@ header{
 .mark .mark-light{display:none}
 
 .bar nav{position:static;transform:none;border:0;background:none}
-.bar nav>div{width:auto;gap:18px;padding:0}
+.bar nav>div{position:relative;width:auto;gap:8px;padding:0 0 4px}
 .bar nav a{
-  font-size:14px;padding:10px 6px;font-weight:500;letter-spacing:.015em;
-  color:#5b4e52;border:0;border-radius:0;background:transparent;
+  position:relative;font-size:14px;padding:9px 13px;font-weight:500;letter-spacing:.015em;
+  color:#5b4e52;border:0;border-radius:999px;background:transparent;
+  transition:color .28s ease,transform .28s cubic-bezier(.22,1,.36,1),background-color .28s ease,text-shadow .28s ease;
 }
 .bar nav a.on{
-  background:transparent;color:var(--wine);font-weight:600;
+  background:rgba(67,29,44,.07);color:var(--wine);font-weight:600;
   box-shadow:inset 0 -2px var(--brass-deep);
 }
-.bar nav a:hover{background:transparent;color:var(--wine)}
+.bar nav>div.has-indicator a.on{box-shadow:none}
+.bar nav a:hover{background:rgba(67,29,44,.05);color:var(--wine);transform:translateY(-1px)}
+.nav-indicator{
+  position:absolute;left:0;bottom:0;height:2px;width:0;border-radius:999px;pointer-events:none;
+  opacity:0;
+  background:linear-gradient(90deg,rgba(154,115,70,.35),var(--brass-deep),rgba(154,115,70,.35));
+  transition:transform .44s cubic-bezier(.22,1,.36,1),width .44s cubic-bezier(.22,1,.36,1),opacity .26s ease;
+  will-change:transform,width;
+}
+#branslar,#resim,#egitim,#egitmenler,#iletisim{scroll-margin-top:96px}
 
 .desk-link,.brass-button{
   display:inline-flex;align-items:center;justify-content:center;gap:10px;
@@ -100,9 +110,22 @@ header{
   display:block;
   filter:drop-shadow(0 3px 12px rgba(14,6,9,.58));
 }
-.visitor .bar nav a{color:rgba(250,247,240,.82)}
-.visitor .bar nav a.on{color:#fff;box-shadow:inset 0 -1.5px var(--champagne)}
-.visitor .bar nav a:hover{background:transparent;color:#fff}
+.visitor .bar nav a{color:rgba(250,247,240,.80)}
+.visitor .bar nav a.on{
+  color:#fff;background:rgba(236,216,180,.10);
+  text-shadow:0 0 18px rgba(236,216,180,.32);
+  box-shadow:inset 0 -1.5px var(--champagne);
+}
+.visitor .bar nav>div.has-indicator a.on{box-shadow:none}
+.visitor .bar nav a:hover{background:rgba(236,216,180,.08);color:#fff;transform:translateY(-1px)}
+.visitor .nav-indicator{
+  background:linear-gradient(90deg,rgba(230,196,140,.25),var(--champagne),rgba(230,196,140,.25));
+  box-shadow:0 0 12px rgba(236,216,180,.55);
+}
+@media(prefers-reduced-motion:reduce){
+  .bar nav a,.nav-indicator{transition:none!important}
+  .bar nav a:hover{transform:none}
+}
 .visitor .desk-link{
   color:#fff8ec;border-color:rgba(236,216,180,.55);
   background:rgba(25,14,18,.34);
