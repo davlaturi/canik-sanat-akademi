@@ -1,22 +1,13 @@
 import {api,e,input,formData,message} from './ui.js';
-import {quickDemoLogin, resetDemoDb} from './demo-store.js';
 import {publicSections,programInfo,trial} from './showcase.js';
 import {showPanel} from './panel.js';
 const homeRoutes=['genel','branslar','resim','egitim','egitmenler','duyurular','iletisim'];
 let epoch=0,publicData=null,onHome=false;
 window.$=id=>document.getElementById(id);
-function login(setup){
+function login(){
  $('tabs').innerHTML='';
- $('page').innerHTML='<section class="access-screen"><div class="access-card"><img class="access-seal" src="logo-crest.webp" alt="Canik Sanat Akademi arması" width="112" height="112" decoding="async"><span class="section-eyebrow">Öğrenci · Veli · Eğitmen Portalı</span><h1>Akademi Defteri</h1><p>20 örnek öğrencili canlı önizleme için rol seçin veya kullanıcı adıyla giriş yapın.</p>'
-  +'<div class="demo-quick"><small>Tek Tıkla Hızlı İnceleme</small><div class="demo-quick-btns">'
-  +'<button type="button" class="primary" data-quick-login="yonetici"><span>Yönetici Olarak Gir</span><span>Tam yetki →</span></button>'
-  +'<button type="button" class="secondary" data-quick-login="suna"><span>Suna Alan</span><span>Görsel Sanatlar →</span></button>'
-  +'<button type="button" class="secondary" data-quick-login="ozgur"><span>Özgür Feryat Şenocak</span><span>Müzik Öğretmeni →</span></button>'
-  +'<button type="button" class="secondary" data-quick-login="kubra"><span>Kübra Koçyiğit</span><span>Müzik Öğretmeni →</span></button>'
-  +'<button type="button" class="secondary" data-quick-login="mehmet"><span>Mehmet Ali Erdoğan</span><span>Müzik Öğretmeni →</span></button>'
-  +'<button type="button" class="secondary" data-quick-login="tuba"><span>Tuba Eroğlu</span><span>Görsel Sanatlar →</span></button>'
-  +'</div></div>'
-  +'<form id="access">'+input('login','Kullanıcı adı','text','yonetici','required autocomplete="username"')+input('password','Parola','password','Canik2026!Akademi','required autocomplete="current-password"')+'<p role="alert" id="access-error"></p><button class="primary access-submit">Giriş yap</button></form><a class="access-back" href="#genel">← Vitrine dön</a><span class="demo-reset" data-reset-demo>Örnek veriyi sıfırla</span></div></section>';
+ $('page').innerHTML='<section class="access-screen"><div class="access-card"><img class="access-seal" src="logo-crest.webp" alt="Canik Sanat Akademi arması" width="112" height="112" decoding="async"><span class="section-eyebrow">Yönetim · Eğitmen Portalı</span><h1>Akademi Defteri</h1><p>Canik Sanat Akademi yetkili kullanıcı adınız ve parolanızla güvenli giriş yapın.</p>'
+  +'<form id="access">'+input('login','Kullanıcı adı','text','','required autocomplete="username" autocapitalize="none" spellcheck="false"')+input('password','Parola','password','','required autocomplete="current-password"')+'<p role="alert" id="access-error"></p><button class="primary access-submit">Giriş yap</button></form><a class="access-back" href="#genel">← Vitrine dön</a></div></section>';
  $('access').onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b=f.querySelector('button[type=submit]');b.disabled=true;try{await api('login',formData(f));await render()}catch(err){$('access-error').textContent=err.message}finally{b.disabled=false}}
 }
 async function render(){
@@ -41,10 +32,7 @@ async function render(){
  }
 }
 function addFacts(){const panel=$('branch-detail');if(!panel||!publicData)return;panel.querySelector('.branch-extras')?.remove();const slot=document.createElement('div');slot.className='branch-extras';slot.innerHTML=programInfo(publicData,activeBranch);panel.append(slot)}
-document.addEventListener('click',async ev=>{
- const ql=ev.target.closest('[data-quick-login]');
- if(ql){quickDemoLogin(ql.dataset.quickLogin);await render();return}
- if(ev.target.closest('[data-reset-demo]')){resetDemoDb();message('20 öğrencili örnek veri sıfırlandı.');await render();return}
+document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-branch]'))addFacts();
  const b=ev.target.closest('[data-trial]');if(b&&publicData)trial(publicData,b.dataset.trial);
 });

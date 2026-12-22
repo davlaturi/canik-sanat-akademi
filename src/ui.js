@@ -1,8 +1,8 @@
-import {localApi,localMaterial} from './demo-store.js';
+import {supabaseApi,supabaseMaterial} from './supabase-api.js';
 export const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 export const e=escapeHtml;
-export async function api(path,body){ return localApi(path,body); }
-export async function fetchMaterial(id){ return localMaterial(id); }
+export async function api(path,body){ return supabaseApi(path,body); }
+export async function fetchMaterial(id){ return supabaseMaterial(id); }
 export const day=d=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
 export const time=d=>new Date(d).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'medium',timeStyle:'short'});
 export const input=(name,label,type='text',value='',attr='required')=>`<label>${label}<input name="${name}" type="${type}" value="${e(value)}" ${attr}></label>`;
