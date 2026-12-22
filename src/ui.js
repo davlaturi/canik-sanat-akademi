@@ -1,4 +1,4 @@
-import {supabaseApi,supabaseMaterial} from './supabase-api.js';
+import {supabaseApi,supabaseMaterial} from './supabase-api.js?v=20261222b';
 export const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 export const e=escapeHtml;
 export async function api(path,body){ return supabaseApi(path,body); }

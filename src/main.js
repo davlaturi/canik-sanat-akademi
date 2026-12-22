@@ -1,4 +1,4 @@
-import {api,e,input,formData,message} from './ui.js';
+import {api,e,input,formData,message} from './ui.js?v=20261222b';
 import {publicSections,programInfo,trial} from './showcase.js';
 import {showPanel} from './panel.js';
 const homeRoutes=['genel','branslar','resim','egitim','egitmenler','duyurular','iletisim'];
@@ -7,8 +7,8 @@ window.$=id=>document.getElementById(id);
 function login(){
  $('tabs').innerHTML='';
  $('page').innerHTML='<section class="access-screen"><div class="access-card"><img class="access-seal" src="logo-crest.webp" alt="Canik Sanat Akademi arması" width="112" height="112" decoding="async"><span class="section-eyebrow">Yönetim · Eğitmen Portalı</span><h1>Akademi Defteri</h1><p>Canik Sanat Akademi yetkili kullanıcı adınız ve parolanızla güvenli giriş yapın.</p>'
-  +'<form id="access">'+input('login','Kullanıcı adı','text','','required autocomplete="username" autocapitalize="none" spellcheck="false"')+input('password','Parola','password','','required autocomplete="current-password"')+'<p role="alert" id="access-error"></p><button class="primary access-submit">Giriş yap</button></form><a class="access-back" href="#genel">← Vitrine dön</a></div></section>';
- $('access').onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b=f.querySelector('button[type=submit]');b.disabled=true;try{await api('login',formData(f));await render()}catch(err){$('access-error').textContent=err.message}finally{b.disabled=false}}
+  +'<form id="access">'+input('login','Kullanıcı adı','text','','required autocomplete="username" autocapitalize="none" spellcheck="false"')+input('password','Parola','password','','required autocomplete="current-password"')+'<p role="alert" id="access-error"></p><button type="submit" class="primary access-submit">Giriş yap</button></form><a class="access-back" href="#genel">← Vitrine dön</a></div></section>';
+ $('access').onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b=f.querySelector('button[type=submit]');if(b)b.disabled=true;$('access-error').textContent='';try{await api('login',formData(f));await render()}catch(err){$('access-error').textContent=err.message}finally{if(b)b.disabled=false}}
 }
 async function render(){
  const turn=++epoch,route=location.hash.slice(1)||'genel';

@@ -9,7 +9,8 @@ export const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{
 });
 
 function toEmail(login){
- const raw=String(login||'').trim().toLowerCase();
+ const tr={ç:'c',ğ:'g',ı:'i',İ:'i',ö:'o',ş:'s',ü:'u',Ç:'c',Ğ:'g',I:'i',Ö:'o',Ş:'s',Ü:'u'};
+ const raw=String(login||'').trim().replace(/[çğıİöşüÇĞIOÖŞÜ]/g,ch=>tr[ch]||ch).toLowerCase();
  return raw.includes('@')?raw:`${raw}@${DOMAIN}`;
 }
 
